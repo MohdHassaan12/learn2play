@@ -1,3 +1,4 @@
+import { API_URL } from "../config";
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { decode } from "jwt-js-decode";
@@ -118,7 +119,7 @@ const Navbar = () => {
                     style={{ backgroundColor: "#D9D9D9", height: '48px', width: '48px' }}
                   >
                     <img
-                      src={userProfileImage ? `${import.meta.env.VITE_API_URL_REMOTE}/uploads/${userProfileImage}` : (userDetails.profileImage ? `${import.meta.env.VITE_API_URL_REMOTE}/uploads/${userDetails.profileImage}` : InstructorImg)}
+                      src={userProfileImage ? `${API_URL}/uploads/${userProfileImage}` : (userDetails.profileImage ? `${API_URL}/uploads/${userDetails.profileImage}` : InstructorImg)}
                       alt="instructor image"
                       className="instructorImg rounded-circle"
                       style={{ height: '48px', width: '48px', objectFit: 'cover' }}
@@ -252,7 +253,7 @@ const Navbar = () => {
                       style={{ backgroundColor: "#D9D9D9" }}
                     >
                       <img
-                        src={userProfileImage ? `${import.meta.env.VITE_API_URL_REMOTE}/uploads/${userProfileImage}` : (userDetails.profileImage ? `${import.meta.env.VITE_API_URL_REMOTE}/uploads/${userDetails.profileImage}` : InstructorImg)}
+                        src={userProfileImage ? `${API_URL}/uploads/${userProfileImage}` : (userDetails.profileImage ? `${API_URL}/uploads/${userDetails.profileImage}` : InstructorImg)}
                         alt="instructor image"
                         className="instructorImg  rounded-circle"
                         style={{ height: '50px', width: '50px' }}

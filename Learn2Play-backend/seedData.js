@@ -8,6 +8,11 @@ const TeacherModel = require("./models/teacherModel");
 const UserModel = require("./models/userModel");
 const ForumModel = require("./models/forumModel");
 const ReviewModel = require("./models/reviewModel");
+const SportModel = require("./models/sportModel");
+const AdminModel = require("./models/adminModel");
+const ProgressModel = require("./models/progressModel");
+const PracticeLogModel = require("./models/practiceLogModel");
+const sportsData = require("./seed/sportsData");
 
 const { MONGO_URL } = process.env;
 
@@ -21,6 +26,14 @@ async function seed() {
   await UserModel.deleteMany({});
   await ForumModel.deleteMany({});
   await ReviewModel.deleteMany({});
+  await SportModel.deleteMany({});
+  await AdminModel.deleteMany({});
+  await ProgressModel.deleteMany({});
+  await PracticeLogModel.deleteMany({});
+
+  const sports = await SportModel.insertMany(sportsData);
+  const sportByName = Object.fromEntries(sports.map((s) => [s.name.toLowerCase(), s]));
+  console.log(`Seeded ${sports.length} sports`);
 
   const hashedPassword = await bcrypt.hash("password123", 10);
 
@@ -259,6 +272,19 @@ async function seed() {
     },
   ];
 
+  // Link each course to its Sport and turn "what you'll learn" items into trackable modules.
+  sportsCourses.forEach((c) => {
+    const sport = sportByName[String(c.courseCategory).toLowerCase()];
+    if (sport) c.sport = sport._id;
+    c.modules = [
+      ...(c.learnItems || []).map((item, i) => ({
+        title: `Lesson ${i + 1}: ${item}`,
+        kind: "lesson",
+        durationMinutes: 15,
+      })),
+      { title: "Practice drill: record and review your technique", kind: "drill", durationMinutes: 30 },
+    ];
+  });
   const createdCourses = await CourseModel.insertMany(sportsCourses);
   console.log(`Seeded ${createdCourses.length} sports courses successfully!`);
 
@@ -280,6 +306,39 @@ async function seed() {
       wishlist: { $each: [createdCourses[2]._id, createdCourses[3]._id] }
     }
   });
+
+  // Mentors teach based on Sports (ER diagram)
+  const sid = (n) => sportByName[n]._id;
+  await TeacherModel.findByIdAndUpdate(coachAlex._id, { sports: [sid("football"), sid("basketball")] });
+  await TeacherModel.findByIdAndUpdate(coachRahul._id, { sports: [sid("cricket"), sid("table tennis")] });
+  await TeacherModel.findByIdAndUpdate(coachSarah._id, { sports: [sid("tennis"), sid("swimming")] });
+  await UserModel.findByIdAndUpdate(athlete._id, { interestedSports: [sid("football"), sid("cricket")] });
+
+  // Sample progress, mentor feedback and practice logs so dashboards are not empty
+  const [fb, cr] = createdCourses;
+  await ProgressModel.create({
+    student: athlete._id,
+    course: fb._id,
+    completedModules: fb.modules.slice(0, 2).map((m) => m._id),
+    percent: Math.round((2 / fb.modules.length) * 100),
+    feedback: [{ teacher: coachAlex._id, message: "Good scanning before receiving. Next week, open your hips more on the first touch.", rating: 4 }],
+  });
+  await ProgressModel.create({
+    student: athlete._id,
+    course: cr._id,
+    completedModules: [cr.modules[0]._id],
+    percent: Math.round((1 / cr.modules.length) * 100),
+  });
+  const day = 24 * 3600 * 1000;
+  await PracticeLogModel.insertMany([
+    { student: athlete._id, sport: sid("football"), course: fb._id, drill: "Wall passes, both feet", durationMinutes: 30, selfRating: 7, date: new Date(Date.now() - 1 * day) },
+    { student: athlete._id, sport: sid("football"), course: fb._id, drill: "Cone dribbling slalom", durationMinutes: 25, selfRating: 6, date: new Date(Date.now() - 3 * day) },
+    { student: athlete._id, sport: sid("cricket"), course: cr._id, drill: "Shadow batting, front-foot drive", durationMinutes: 20, selfRating: 5, date: new Date(Date.now() - 9 * day) },
+    { student: athlete._id, sport: sid("football"), drill: "Finishing: 50 shots", durationMinutes: 45, selfRating: 8, date: new Date(Date.now() - 16 * day) },
+  ]);
+
+  // Admin account (admin sign-up is closed over the API)
+  await AdminModel.create({ username: "Platform Admin", email: "admin@learn2play.com", password: hashedPassword, role: "admin" });
 
   // 5. Seed Verified Reviews
   const reviews = [
@@ -385,6 +444,7 @@ async function seed() {
   console.log("  Athlete: student@learn2play.com  / password123");
   console.log("  Coach 1: coach.alex@learn2play.com / password123");
   console.log("  Coach 2: coach.rahul@learn2play.com / password123");
+  console.log("  Admin:   admin@learn2play.com / password123");
   console.log("==================================================");
   process.exit(0);
 }

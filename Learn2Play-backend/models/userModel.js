@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const stripPassword = require("../utils/stripPassword");
 
 const UserSchema = new mongoose.Schema(
   {
@@ -80,6 +81,12 @@ const UserSchema = new mongoose.Schema(
         ref: "review",
       },
     ],
+    status: {
+      type: String,
+      enum: ["pending", "approved", "suspended"],
+      default: "approved",
+    },
+    interestedSports: [{ type: mongoose.Schema.Types.ObjectId, ref: "sport" }],
     role: {
       type: String,
       required: true,
@@ -99,5 +106,7 @@ const UserSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+UserSchema.plugin(stripPassword);
 
 module.exports = mongoose.model("User", UserSchema);

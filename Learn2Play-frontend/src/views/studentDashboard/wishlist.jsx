@@ -1,3 +1,4 @@
+import { API_URL } from "../../config";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -11,7 +12,7 @@ const Wishlist = () => {
   const handleViewWishList = async () => {
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL_REMOTE}/view-wishlist`,
+        `${API_URL}/view-wishlist`,
         {
           headers: {
             Authorization: localStorage.getItem("token"),

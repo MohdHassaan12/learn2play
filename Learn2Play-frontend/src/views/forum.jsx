@@ -1,3 +1,4 @@
+import { API_URL } from "../config";
 import { useState, useEffect } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -19,7 +20,7 @@ const Forum = () => {
   const handleAddQuestion = async () => {
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL_REMOTE}/add-question`,
+        `${API_URL}/add-question`,
         { questionDetails },
         {
           headers: {
@@ -47,7 +48,7 @@ const Forum = () => {
   const handleViewForumQuestionList = async () => {
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL_REMOTE}/view-Forum-QuestionList`,
+        `${API_URL}/view-Forum-QuestionList`,
         {
           headers: {
             Authorization: localStorage.getItem("token"),

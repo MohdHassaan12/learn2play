@@ -1,3 +1,4 @@
+import { API_URL } from "../../config";
 import { useState, useRef, useEffect } from "react";
 import profilePhoto from "../../assets/images/hibban-photo.jpg";
 import VARIABLES from "../../../environmentVariables";
@@ -30,7 +31,7 @@ const AccountDetails = () => {
   const handleViewUserDetails = async () => {
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL_REMOTE}/view-admin-details`,
+        `${API_URL}/view-admin-details`,
         {
           headers: {
             Authorization: localStorage.getItem("token"),
@@ -69,7 +70,7 @@ const AccountDetails = () => {
     e.preventDefault();
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL_REMOTE}/update-teacher-details`,
+        `${API_URL}/update-teacher-details`,
         {
           userDetails,
           headers: {

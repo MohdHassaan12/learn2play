@@ -1,3 +1,4 @@
+import { API_URL } from "../../config";
 import { useState, useEffect } from "react";
 import noData from "../../assets/images/noDataSvg.svg";
 import { toast } from "react-toastify";
@@ -31,7 +32,7 @@ const EnrolledCourses = () => {
   const handleViewEnrolledCourse = async () => {
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL_REMOTE}/view-enrolled-by-studentID`,
+        `${API_URL}/view-enrolled-by-studentID`,
         {
           headers: {
             Authorization: localStorage.getItem("token"),

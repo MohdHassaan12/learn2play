@@ -1,3 +1,4 @@
+import { API_URL } from "../config";
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -39,7 +40,7 @@ const Home = () => {
     const fetchCourses = async () => {
       try {
         const response = await axios.get(
-          `${import.meta.env.VITE_API_URL_REMOTE}/view-courses`
+          `${API_URL}/view-courses`
         );
         if (response.status === 200 && response.data.data) {
           setCourses(response.data.data);

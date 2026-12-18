@@ -1,3 +1,4 @@
+import { API_URL } from "../config";
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import axios from "axios";
@@ -22,7 +23,7 @@ const ForumDetails = () => {
   const handleViewedQuestion = async () => {
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL_REMOTE}/view-forum-question-id`,
+        `${API_URL}/view-forum-question-id`,
         { questionId },
         {
           headers: {
@@ -50,7 +51,7 @@ const ForumDetails = () => {
     e.preventDefault();
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL_REMOTE}/add-forum-answer`,
+        `${API_URL}/add-forum-answer`,
         { questionId, answer },
         {
           headers: {
@@ -157,7 +158,7 @@ const ForumDetails = () => {
                         <img
                           src={
                             questionUser.profileImage
-                              ? `${import.meta.env.VITE_API_URL_REMOTE}/uploads/${questionUser.profileImage}`
+                              ? `${API_URL}/uploads/${questionUser.profileImage}`
                               : InstructorImg
                           }
                           alt="instructor image"
@@ -336,7 +337,7 @@ const ForumDetails = () => {
                               <img
                                 src={
                                   element.studentId?.profileImage
-                                    ? `${import.meta.env.VITE_API_URL_REMOTE}/uploads/${element.studentId.profileImage}`
+                                    ? `${API_URL}/uploads/${element.studentId.profileImage}`
                                     : InstructorImg
                                 }
                                 alt="student image"
@@ -347,7 +348,7 @@ const ForumDetails = () => {
                               <img
                                 src={
                                   element.teacherId?.profileImage
-                                    ? `${import.meta.env.VITE_API_URL_REMOTE}/uploads/${element.teacherId.profileImage}`
+                                    ? `${API_URL}/uploads/${element.teacherId.profileImage}`
                                     : InstructorImg
                                 }
                                 alt="coach image"

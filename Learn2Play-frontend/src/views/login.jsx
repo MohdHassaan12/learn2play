@@ -1,3 +1,4 @@
+import { API_URL } from "../config";
 import { useDispatch } from "react-redux";
 import { loginUser } from "../redux/actions/authActions";
 import { Link, useNavigate } from "react-router-dom";
@@ -48,7 +49,7 @@ const Login = ({ layout = "login" }) => {
 
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL_REMOTE}/user-Login`,
+        `${API_URL}/user-Login`,
         userData
       );
 
@@ -80,7 +81,7 @@ const Login = ({ layout = "login" }) => {
 
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL_REMOTE}/user-Login`,
+        `${API_URL}/user-Login`,
         { email, password }
       );
 
@@ -117,7 +118,7 @@ const Login = ({ layout = "login" }) => {
 
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL_REMOTE}/user-Register`,
+        `${API_URL}/user-Register`,
         payload
       );
 

@@ -1,3 +1,4 @@
+import { API_URL } from "../../config";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
@@ -19,7 +20,7 @@ const Dashboard = () => {
     try {
       // Fetch enrolled courses
       const enrolledRes = await axios.post(
-        `${import.meta.env.VITE_API_URL_REMOTE}/view-enrolled-by-studentID`,
+        `${API_URL}/view-enrolled-by-studentID`,
         { headers: { Authorization: token } }
       );
       if (enrolledRes.status === 200 && Array.isArray(enrolledRes.data.data)) {
@@ -28,7 +29,7 @@ const Dashboard = () => {
 
       // Fetch wishlist count
       const wishlistRes = await axios.post(
-        `${import.meta.env.VITE_API_URL_REMOTE}/view-wishlist`,
+        `${API_URL}/view-wishlist`,
         { headers: { Authorization: token } }
       );
       if (wishlistRes.status === 200 && Array.isArray(wishlistRes.data.data)) {

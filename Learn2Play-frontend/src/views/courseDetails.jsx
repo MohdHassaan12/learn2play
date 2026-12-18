@@ -1,3 +1,4 @@
+import { API_URL } from "../config";
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import InstructorImg from "../assets/images/instructor-Avatar.jpg";
@@ -30,7 +31,7 @@ const CourseDetails = () => {
     try {
       setLoading(true);
       const response = await axios.get(
-        `${import.meta.env.VITE_API_URL_REMOTE}/courses/${courseId}`
+        `${API_URL}/courses/${courseId}`
       );
       if (response.status === 200 && response.data.data) {
         setCourseDetails(response.data.data);
@@ -51,7 +52,7 @@ const CourseDetails = () => {
   const fetchReviews = async () => {
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL_REMOTE}/view-Review-courseId`,
+        `${API_URL}/view-Review-courseId`,
         { courseId }
       );
       if (response.status === 200 && Array.isArray(response.data.data)) {
@@ -71,7 +72,7 @@ const CourseDetails = () => {
 
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL_REMOTE}/add-wishlist`,
+        `${API_URL}/add-wishlist`,
         { courseId },
         { headers: { Authorization: token } }
       );
@@ -96,7 +97,7 @@ const CourseDetails = () => {
 
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL_REMOTE}/add-enrolled`,
+        `${API_URL}/add-enrolled`,
         { courseId },
         { headers: { Authorization: token } }
       );
@@ -124,7 +125,7 @@ const CourseDetails = () => {
     try {
       setSubmittingReview(true);
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL_REMOTE}/add-review`,
+        `${API_URL}/add-review`,
         {
           reviewDetails: { rating, reviewText },
           courseId,
