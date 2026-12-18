@@ -25,6 +25,7 @@ import CourseDetails from "./views/courseDetails";
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import SportsDetails from "./views/sportsDetails";
+import ForgotPassword from "./views/forgotPassword";
 
 
 if (ReactQuill?.Quill?.debug) {
@@ -48,6 +49,7 @@ function App() {
             <Route path="/student/*" element={<StudentDashboard />} />
             <Route path="/login" element={<Login layout="login" />} />
             <Route path="/register" element={<Login layout="register" />} />
+            <Route path="/forget-password" element={<ForgotPassword />} />
             <Route path='/forum-details/:id' element={<ForumDetails/>}/>
             <Route path='/sports' element={<Courses type="sports" />} />
             <Route path='/sports-details/:sport?' element={<SportsDetails/>}/>

@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import api from "../api";
 import { useLocation, useParams, Link } from "react-router-dom";
 import "../styles/sports-details.css";
 
@@ -535,6 +536,14 @@ const SportsDetails = () => {
   const heading = location.state?.heading || `Master ${activeSportName}`;
   const subheading = location.state?.subheading || `Comprehensive training programs designed by elite international ${activeSportName} coaches.`;
 
+  // Live data from the Sports collection: rules, key skills, roadmap, courses and mentors.
+  const slug = sportKey === "tabletennis" ? "table-tennis" : sportKey;
+  const [dbSport, setDbSport] = useState(null);
+  useEffect(() => {
+    setDbSport(null);
+    api.get(`/sports/${slug}`).then((r) => setDbSport(r.data.data)).catch(() => setDbSport(null));
+  }, [slug]);
+
   if (!sportData) {
     return (
       <div className="container py-5 text-center">
@@ -624,6 +633,67 @@ const SportsDetails = () => {
             ))}
           </div>
         </div>
+
+        {dbSport && (
+          <>
+            <div className="content-section">
+              <h2 className="section-title">
+                <i className="bi bi-signpost-split"></i>
+                Professional Roadmap
+                <span className={`badge ms-3 fs-6 ${dbSport.type === "indoor" ? "bg-info" : "bg-success"}`}>{dbSport.type}</span>
+              </h2>
+              <div className="feature-grid">
+                {dbSport.roadmap.map((r, i) => (
+                  <div key={i} className="level-card">
+                    <div className="level-header">
+                      <div className="level-icon"><i className={`bi bi-${i + 1}-circle-fill`}></i></div>
+                      <div className="level-title">
+                        <h4>{r.stage}</h4>
+                        <p>{r.level} · about {r.typicalDurationWeeks} weeks</p>
+                      </div>
+                    </div>
+                    <ul className="level-content mb-0">
+                      {r.goals.map((g, j) => <li key={j}>{g}</li>)}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="content-section">
+              <h2 className="section-title"><i className="bi bi-list-check"></i>Key Skills and Rules</h2>
+              <div className="row">
+                <div className="col-md-6">
+                  {dbSport.keySkills.map((k, i) => (
+                    <p key={i}><strong>{k.name}:</strong> {k.description}</p>
+                  ))}
+                </div>
+                <div className="col-md-6">
+                  <ul>{dbSport.rules.map((r, i) => <li key={i}>{r}</li>)}</ul>
+                </div>
+              </div>
+            </div>
+
+            {(dbSport.courses.length > 0 || dbSport.mentors.length > 0) && (
+              <div className="content-section">
+                <h2 className="section-title"><i className="bi bi-person-video3"></i>Courses and Mentors</h2>
+                <div className="row">
+                  <div className="col-md-7">
+                    {dbSport.courses.map((c) => (
+                      <p key={c._id}><Link to={`/course-details/${c._id}`}>{c.courseTitle}</Link>
+                        {c.teacherId ? <span className="text-muted"> by {c.teacherId.firstname} {c.teacherId.lastname}</span> : null}</p>
+                    ))}
+                  </div>
+                  <div className="col-md-5">
+                    {dbSport.mentors.map((m) => (
+                      <p key={m._id}><i className="bi bi-person-badge me-2"></i>{m.firstname} {m.lastname}<br /><small className="text-muted">{m.expertise}</small></p>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </>
+        )}
 
         <div className="enroll-section">
           <Link to={`/courses?sport=${sportKey}`} className="text-decoration-none">

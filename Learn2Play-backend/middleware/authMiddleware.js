@@ -9,6 +9,7 @@ async function getToken(user) {
     role: user.role,
     email: user.email,
     username: user.username,
+    profileImage: user.profileImage,
   };
   return jwt.sign({ user: payload }, process.env.JWT_SECRET, { expiresIn: "1d" });
 }

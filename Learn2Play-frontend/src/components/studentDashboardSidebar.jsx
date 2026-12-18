@@ -29,6 +29,15 @@ const StudentDashboardSidebar = () => {
           <p className="m-0 p-0 w-auto fs-6">Enrolled Courses</p>
         </div>
       </Link>
+      <Link className="text-decoration-none " to="/student/progress">
+        <div
+          className={`list-item text-black d-flex m-3 ms-0 me-0 p-3 rounded-3 align-items-center gap-3 ${location.pathname === "/student/progress" ? "active" : ""
+            }`}
+        >
+          <i className="bi bi-graph-up-arrow w-auto fs-5"></i>
+          <p className="m-0 p-0 w-auto fs-6">My Progress</p>
+        </div>
+      </Link>
       <Link className="text-decoration-none " to="/student/accountDetails">
         <div
           className={`list-item text-black d-flex m-3 ms-0 me-0 p-3 rounded-3 align-items-center gap-3 ${location.pathname === "/student/accountDetails" ? "active" : ""

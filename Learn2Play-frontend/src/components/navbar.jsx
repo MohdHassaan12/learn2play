@@ -132,7 +132,7 @@ const Navbar = () => {
                     {userDetails.username}
                   </p>
                   <span className="badge bg-warning bg-opacity-25 text-warning small ms-1">
-                    {userDetails.role === "teacher" ? "Coach" : "Athlete"}
+                    {userDetails.role === "teacher" ? "Coach" : userDetails.role === "admin" ? "Admin" : "Athlete"}
                   </span>
                 </div>
               </Link>

@@ -32,6 +32,16 @@ const TeacherDashboardSidebar = () => {
           <p className="m-0 p-0 w-auto fs-6">Course List</p>
         </div>
       </Link>
+      <Link className="text-decoration-none " to="/teacher/athlete-progress">
+        <div
+          className={`list-item text-black row m-3 ms-0 me-0 p-2 rounded-3 align-items-center ${
+            location.pathname === "/teacher/athlete-progress" ? "active" : ""
+          }`}
+        >
+          <i className="bi bi-graph-up-arrow w-auto fs-5"></i>
+          <p className="m-0 p-0 w-auto fs-6">Athlete Progress</p>
+        </div>
+      </Link>
       <Link className="text-decoration-none " to="/teacher/accountDetails">
         <div
           className={`list-item text-black row m-3 ms-0 me-0 p-2 rounded-3 align-items-center ${
