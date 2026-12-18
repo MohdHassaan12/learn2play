@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const stripPassword = require("../utils/stripPassword");
 const TeacherSchema = new mongoose.Schema(
   {
     firstname: {
@@ -61,6 +62,12 @@ const TeacherSchema = new mongoose.Schema(
       type: String,
       required: false,
     },
+    status: {
+      type: String,
+      enum: ["pending", "approved", "suspended"],
+      default: "approved",
+    },
+    sports: [{ type: mongoose.Schema.Types.ObjectId, ref: "sport" }],
     role: {
       type: String,
       required: true,
@@ -86,5 +93,7 @@ const TeacherSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+TeacherSchema.plugin(stripPassword);
 
 module.exports = mongoose.model("teacher", TeacherSchema);

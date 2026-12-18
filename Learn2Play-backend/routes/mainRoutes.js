@@ -8,7 +8,19 @@ const {
   ViewStudentDetails,
   UpdateStudentDetails,
 } = require("../controller/userController");
-const { verifyToken, verifyTokenNew } = require("../middleware/authMiddleware");
+const { verifyToken, verifyTokenNew, requireRole } = require("../middleware/authMiddleware");
+const { ForgotPassword, ResetPassword } = require("../controller/authController");
+const { ListSports, GetSport } = require("../controller/sportController");
+const {
+  MyProgress,
+  SetModuleComplete,
+  MentorStudentsProgress,
+  GiveFeedback,
+  AddPracticeLog,
+  ListPracticeLogs,
+  DeletePracticeLog,
+} = require("../controller/progressController");
+const { ListAccounts, SetAccountStatus, PlatformStats } = require("../controller/adminManageController");
 const {
   ViewTeacherDetails,
   UpdateTeacherDetails,
@@ -52,7 +64,7 @@ Router.post("/login", login);
 
 Router.post("/user-Register", registerUser);
 Router.post("/user-Login", loginUser);
-Router.get("/view-Users", verifyToken, ViewUsers);
+Router.get("/view-Users", verifyToken, requireRole("admin"), ViewUsers);
 
 //teacher routes
 Router.post("/view-teacher-details", verifyToken, ViewTeacherDetails);
@@ -72,11 +84,12 @@ Router.post(
 Router.post("/view-admin-details", verifyToken, ViewAdminDetails);
 
 //upload the profile image
-Router.post("/upload-profile", upload.single("profileImage"));
+// (removed /upload-profile: it had no handler and left requests hanging; profile images upload through /update-student-details)
 
 //course routes
 Router.post("/add-course", verifyToken, AddCourse);
 Router.get("/view-courses", ViewCourses);
+Router.get("/courses/:courseId", ViewCourseDetailByID);
 Router.post(
   "/view-course-teacher-publish",
   verifyToken,
@@ -123,5 +136,29 @@ Router.post('/delete-question',verifyTokenNew,DeleteQuestion);
 Router.post('/view-answerList-studentId',verifyTokenNew,ViewAnswerWithStudentId);
 Router.post('/update-answer-studentId',verifyTokenNew,UpdateAnswerWithStudentId);
 Router.post('/delete-answer-studentId',verifyTokenNew,DeleteAnswerStudentID);
+
+//password reset (email OTP)
+Router.post("/auth/forgot-password", ForgotPassword);
+Router.post("/auth/reset-password", ResetPassword);
+
+//sports
+Router.get("/sports", ListSports);
+Router.get("/sports/:slug", GetSport);
+
+//progress tracking and practice logs (athletes)
+Router.get("/progress", verifyToken, requireRole("student"), MyProgress);
+Router.post("/progress/:courseId/modules/:moduleId", verifyToken, requireRole("student"), SetModuleComplete);
+Router.get("/practice-logs", verifyToken, requireRole("student"), ListPracticeLogs);
+Router.post("/practice-logs", verifyToken, requireRole("student"), AddPracticeLog);
+Router.delete("/practice-logs/:id", verifyToken, requireRole("student"), DeletePracticeLog);
+
+//mentor: athlete progress and feedback
+Router.get("/teacher/students-progress", verifyToken, requireRole("teacher"), MentorStudentsProgress);
+Router.post("/teacher/feedback", verifyToken, requireRole("teacher"), GiveFeedback);
+
+//admin: approvals and analytics
+Router.get("/admin/stats", verifyToken, requireRole("admin"), PlatformStats);
+Router.get("/admin/accounts", verifyToken, requireRole("admin"), ListAccounts);
+Router.patch("/admin/accounts/:kind/:id", verifyToken, requireRole("admin"), SetAccountStatus);
 
 module.exports = Router;

@@ -1,3 +1,4 @@
+import { API_URL } from "../config";
 import { useDispatch } from "react-redux";
 import { loginUser } from "../redux/actions/authActions";
 import { Link, useNavigate } from "react-router-dom";
@@ -6,87 +7,134 @@ import axios from "axios";
 import { toast } from "react-toastify";
 import registerImg from "../assets/images/register-img.png";
 import loginImg from "../assets/images/login-img.png";
-import VARIABLES from "../../environmentVariables";
 
-const Login = (props) => {
+const Login = ({ layout = "login" }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+
+  // Top-level hook declaration to comply with React Rules of Hooks
+  const [isLoginMode, setIsLoginMode] = useState(layout === "login");
+  const [loading, setLoading] = useState(false);
+
   const [userData, setUserData] = useState({
     password: "",
     email: "",
   });
+
   const [userRegisterDetails, setRegisterDetails] = useState({
     email: "",
     firstname: "",
     lastname: "",
     phone: "",
     password: "",
-    role: "",
+    role: "student",
   });
-  const handleLoginSubmit = async (event) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    if (form.checkValidity() === false) {
-      event.stopPropagation();
+
+  const redirectByRole = (role) => {
+    const normalizedRole = (role || "").toLowerCase();
+    if (normalizedRole === "student" || normalizedRole === "player") {
+      navigate("/student/");
+    } else if (normalizedRole === "teacher" || normalizedRole === "mentor") {
+      navigate("/teacher/");
+    } else if (normalizedRole === "admin") {
+      navigate("/admin/");
     } else {
-      try {
-        const response = await axios.post(
-          `${import.meta.env.VITE_API_URL_REMOTE}/user-Login`,
-          userData
-        );
-        if (response.status === 200) {
-          const token = response.data.data.token;
-          localStorage.setItem("token", token);
-          console.log("Login Successful and the user:", response.data);
-          toast.success("Login successful!!");
-
-          setUserData({
-            password: "",
-            email: "",
-          });
-
-          //Dispatch action to Redux store
-          dispatch(loginUser(response.data.data));
-          setTimeout(() => {
-            if (response.data.data.role === "player") {
-              navigate("/student/");
-            } else if (response.data.data.role === "admin") {
-              navigate("/admin/");
-            } else if (response.data.data.role === "mentor") {
-              navigate("/teacher/");
-            }
-          }, 1000);
-        } else {
-          toast.error(response.data.message);
-        }
-      } catch (error) {
-        toast.error("Login failed!!");
-        console.log("Failed to login:", error);
-      }
+      navigate("/");
     }
   };
-  const handleRegisterSubmit = async (e) => {
-    e.preventDefault();
+
+  const handleLoginSubmit = async (event) => {
+    if (event) event.preventDefault();
+    setLoading(true);
+
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL_REMOTE}/user-Register`,
-        userRegisterDetails
+        `${API_URL}/user-Login`,
+        userData
       );
-      console.log(response);
-      if (response.status === 201) {
-        toast.success("successfully register!!");
-        setRegisterDetails({
-          email: "",
-          firstname: "",
-          lastname: "",
-          phone: "",
-          password: "",
-          role: "",
+
+      if (response.status === 200 && response.data.data) {
+        const token = response.data.data.token;
+        localStorage.setItem("token", token);
+        toast.success("Welcome back! Login successful.");
+
+        // Dispatch action to Redux store
+        dispatch(loginUser(response.data.data));
+
+        setTimeout(() => {
+          redirectByRole(response.data.data.role);
+        }, 600);
+      } else {
+        toast.error(response.data.message || "Invalid credentials");
+      }
+    } catch (error) {
+      console.error("Login failed:", error);
+      toast.error(error.response?.data?.message || "Failed to login. Please check your credentials.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const executeQuickLogin = async (email, password) => {
+    setLoading(true);
+    setUserData({ email, password });
+
+    try {
+      const response = await axios.post(
+        `${API_URL}/user-Login`,
+        { email, password }
+      );
+
+      if (response.status === 200 && response.data.data) {
+        const token = response.data.data.token;
+        localStorage.setItem("token", token);
+        toast.success(`⚡ Quick login successful as ${response.data.data.role}!`);
+
+        dispatch(loginUser(response.data.data));
+
+        setTimeout(() => {
+          redirectByRole(response.data.data.role);
+        }, 500);
+      } else {
+        toast.error("Quick login failed");
+      }
+    } catch (error) {
+      console.error("Quick login failed:", error);
+      toast.error("Quick login failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRegisterSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+
+    // Normalize role so backend receives "student" or "teacher"
+    const payload = {
+      ...userRegisterDetails,
+      role: userRegisterDetails.role === "player" ? "student" : (userRegisterDetails.role === "mentor" ? "teacher" : userRegisterDetails.role || "student"),
+    };
+
+    try {
+      const response = await axios.post(
+        `${API_URL}/user-Register`,
+        payload
+      );
+
+      if (response.status === 201 || response.data?.success) {
+        toast.success("Registration successful! Please login.");
+        setIsLoginMode(true);
+        setUserData({
+          email: userRegisterDetails.email,
+          password: userRegisterDetails.password,
         });
       }
     } catch (error) {
-      toast.error("registration failed!!");
-      console.log("error:", error);
+      console.error("Registration error:", error);
+      toast.error(error.response?.data?.message || "Registration failed. Try with different email.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -100,462 +148,280 @@ const Login = (props) => {
     setRegisterDetails({ ...userRegisterDetails, [name]: value });
   };
 
-  if (props.layout === "login") {
-    const [loginStatus, setLoginStatus] = useState(true);
-    const handleSetLoginStatus = () => {
-      setLoginStatus(!loginStatus);
-    };
-    return loginStatus ? (
-      <div className="login row m-0 p-0 mt-5 pt-5 justify-content-evenly align-items-center ">
-        <div className="col-lg-6 d-none d-lg-flex overflow-hidden ">
-          <img
-            src={loginImg}
-            alt="login image"
-            className="login-Image w-100 rounded-5"
-          />
-        </div>
-        <div className="col-lg-5 pb-5 d-flex flex-column align-items-center ">
-          <p className="m-0 p-0 fw-medium pb-4">Welcome to Learn2Play...!!</p>
-          <div className="row m-0 p-0">
-            <div className="login-tab  rounded-pill w-auto p-2">
-              <button className="login-btn btn text-light rounded-pill ps-5 pe-5 w-auto">
-                Login
-              </button>
-              <button
-                className="btn text-light rounded-pill ps-5 pe-5 w-auto"
-                onClick={handleSetLoginStatus}
-              >
-                Register
-              </button>
+  return (
+    <div className="login-container container my-5 py-4">
+      <div className="row align-items-center justify-content-center g-5">
+        {/* Visual Graphic Column */}
+        <div className="col-lg-6 d-none d-lg-block">
+          <div className="position-relative text-center">
+            <img
+              src={isLoginMode ? loginImg : registerImg}
+              alt="Learn2Play"
+              className="img-fluid rounded-4 shadow-lg"
+              style={{ maxHeight: "540px", objectFit: "cover" }}
+            />
+            <div className="mt-4 p-3 bg-white rounded-3 shadow-sm border text-start">
+              <h6 className="fw-bold mb-1 text-primary">
+                <i className="bi bi-shield-check me-2"></i>
+                Pro Sports Coaching Network
+              </h6>
+              <p className="text-muted small mb-0">
+                Join over 15,000 athletes training under certified international coaches across 6 disciplines.
+              </p>
             </div>
           </div>
-          <p className="m-0 p-0 mt-5 mb-4   text-secondary">
-            Dive back into your training.
-          </p>
-          <div className="row m-0 p-0 w-100">
-            <form
-              action=""
-              method="post"
-              className="m-0 p-0"
-              onSubmit={handleLoginSubmit}
-            >
-              <div className="form-group row m-0 p-0 mb-4">
-                <label htmlFor="email">Email</label>
-                <input
-                  type="email"
-                  className="m-0 mt-2 form-input rounded-pill w-100 p-4 bg-white text-black"
-                  id="email"
-                  placeholder="Enter your email"
-                  name="email"
-                  onChange={handleLoginInputChange}
-                  value={userData.email}
-                  required
-                />
-              </div>
-              <div className="form-group row m-0 p-0 mb-4">
-                <label htmlFor="password">Password</label>
-                <input
-                  type="password"
-                  className="m-0 mt-2 form-input rounded-pill w-100 p-4 bg-white text-black"
-                  id="password"
-                  placeholder="Enter your password"
-                  name="password"
-                  onChange={handleLoginInputChange}
-                  value={userData.password}
-                  required
-                />
-              </div>
-              <div className="row m-0 p-0 justify-content-between ">
-                <div className="row m-0 p-0 w-auto">
-                  <input type="checkbox" className="w-auto" />
-                  <p className="m-0 p-0 w-auto ps-2">Remember me</p>
-                </div>
-                <Link
-                  to="/forget-password"
-                  className="text-decoration-none text-black w-auto"
-                >
-                  <p className="m-0 p-0 w-auto">Forget Password?</p>
-                </Link>
-              </div>
-              <div className="row m-0 p-0 justify-content-end mt-4">
-                <button
-                  onClick={handleLoginSubmit}
-                  type="submit"
-                  className="login-btn btn text-light rounded-pill ps-5 pe-5 w-auto"
-                >
-                  Login
-                </button>
-              </div>
-            </form>
-          </div>
         </div>
-      </div>
-    ) : (
-      <div className="login row m-0 p-0 mt-5 pt-5 justify-content-evenly align-items-center ">
-        <div className="col-lg-6 d-none d-lg-flex overflow-hidden ">
-          <img
-            src={registerImg}
-            alt="register image"
-            className="login-Image w-100 rounded-5"
-          />
-        </div>
-        <div className="col-lg-5 d-flex flex-column align-items-center pt-5 pb-5">
-          <p className="m-0 p-0 fw-medium pb-4">Join Learn2Play Today...!!</p>
-          <div className="row m-0 p-0">
-            <div className="login-tab  rounded-pill w-auto p-2">
-              <button
-                className=" btn text-light rounded-pill ps-5 pe-5 w-auto"
-                onClick={handleSetLoginStatus}
-              >
-                Login
-              </button>
-              <button className="login-btn btn text-light rounded-pill ps-5 pe-5 w-auto">
-                Register
-              </button>
-            </div>
-          </div>
-          <p className="m-0 p-0 mt-5 mb-4   text-secondary">
-            Start your athletic journey.
-          </p>
-          <div className="row m-0 p-0 w-100">
-            <form
-              action=""
-              method="post"
-              className="m-0 p-0"
-              onSubmit={handleRegisterSubmit}
-            >
-              <div className="form-group row m-0 p-0 mb-4">
-                <label htmlFor="email">Email</label>
-                <input
-                  type="email"
-                  className="m-0 mt-2 form-input rounded-pill w-100 p-4 bg-white text-black"
-                  id="email"
-                  placeholder="Enter your email"
-                  name="email"
-                  onChange={handleRegisterInputChange}
-                  value={userRegisterDetails.email}
-                />
-              </div>
-              <div className="form-group row m-0 p-0 mb-4">
-                <label htmlFor="firstname">First Name</label>
-                <input
-                  type="firstname"
-                  className="m-0 mt-2 form-input rounded-pill w-100 p-4 bg-white text-black"
-                  id="firstname"
-                  placeholder="Enter your firstname"
-                  name="firstname"
-                  onChange={handleRegisterInputChange}
-                  value={userRegisterDetails.firstname}
-                />
-              </div>
-              <div className="form-group row m-0 p-0 mb-4">
-                <label htmlFor="lastname">Last Name</label>
-                <input
-                  type="lastname"
-                  className="m-0 mt-2 form-input rounded-pill w-100 p-4 bg-white text-black"
-                  id="lastname"
-                  placeholder="Enter your lastname"
-                  name="lastname"
-                  onChange={handleRegisterInputChange}
-                  value={userRegisterDetails.lastname}
-                />
-              </div>
-              <div className="form-group row m-0 p-0 mb-4">
-                <label htmlFor="phone">Phone</label>
-                <input
-                  type="phone"
-                  className="m-0 mt-2 form-input rounded-pill w-100 p-4 bg-white text-black"
-                  id="phone"
-                  placeholder="Enter your phone"
-                  name="phone"
-                  onChange={handleRegisterInputChange}
-                  value={userRegisterDetails.phone}
-                />
-              </div>
-              <div className="form-group row m-0 p-0 mb-4">
-                <label htmlFor="password">Password</label>
-                <input
-                  type="password"
-                  className="m-0 mt-2 form-input rounded-pill w-100 p-4 bg-white text-black"
-                  id="password"
-                  placeholder="Enter your password"
-                  name="password"
-                  onChange={handleRegisterInputChange}
-                  value={userRegisterDetails.password}
-                />
-              </div>
-              <div className="form-group row m-0 p-0 mb-4">
-                <label htmlFor="role">Role</label>
-                <select
-                  className="form-input rounded-pill m-0 mt-2 p-2 bg-white text-black"
-                  aria-label="select the role"
-                  id="role"
-                  name="role"
-                  onChange={handleRegisterInputChange}
-                  value={userRegisterDetails.role}
-                >
-                  <option value="">Select your role</option>
-                  <option value="player">Player</option>
-                  <option value="mentor">Mentor</option>
-                  <option value="admin">Admin</option>
-                </select>
-              </div>
 
-              <div className="row m-0 p-0 justify-content-between ">
-                <div className="row m-0 p-0 w-auto">
-                  <input type="checkbox" className="w-auto" />
-                  <p className="m-0 p-0 w-auto ps-2">Remember me</p>
-                </div>
-                <Link
-                  to="/forget-password"
-                  className="text-decoration-none text-black w-auto"
-                >
-                  <p className="m-0 p-0 w-auto">Forget Password?</p>
-                </Link>
-              </div>
-              <div className="row m-0 p-0 justify-content-end mt-4">
-                <button
-                  onClick={handleRegisterSubmit}
-                  type="submit"
-                  className="login-btn btn text-light rounded-pill ps-5 pe-5 w-auto"
-                >
-                  Register
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      </div>
-    );
-  }
-  if (props.layout === "register") {
-    const [loginStatus, setLoginStatus] = useState(false);
-    const handleSetLoginStatus = () => {
-      setLoginStatus(!loginStatus);
-    };
-    return loginStatus ? (
-      <div className="login row m-0 p-0 mt-5 pt-5 justify-content-evenly align-items-center ">
-        <div className="col-lg-6 d-none d-lg-flex overflow-hidden ">
-          <img
-            src={loginImg}
-            alt="login image"
-            className="login-Image w-100 rounded-5"
-          />
-        </div>
-        <div className="col-lg-5 pb-5 d-flex flex-column align-items-center ">
-          <p className="m-0 p-0 fw-medium pb-4">Welcome to Learn2Play...!!</p>
-          <div className="row m-0 p-0">
-            <div className="login-tab  rounded-pill w-auto p-2">
-              <button className="login-btn btn text-light rounded-pill ps-5 pe-5 w-auto">
-                Login
-              </button>
-              <button
-                className="btn text-light rounded-pill ps-5 pe-5 w-auto"
-                onClick={handleSetLoginStatus}
-              >
-                Register
-              </button>
-            </div>
-          </div>
-          <p className="m-0 p-0 mt-5 mb-4   text-secondary">
-            Start your athletic journey.
-          </p>
-          <div className="row m-0 p-0 w-100">
-            <form
-              action=""
-              method="post"
-              className="m-0 p-0"
-              onSubmit={handleLoginSubmit}
-            >
-              <div className="form-group row m-0 p-0 mb-4">
-                <label htmlFor="email">Email</label>
-                <input
-                  type="email"
-                  className="m-0 mt-2 form-input rounded-pill w-100 p-4 bg-white text-black"
-                  id="email"
-                  placeholder="Enter your email"
-                  name="email"
-                  onChange={handleLoginInputChange}
-                  value={userData.email}
-                  required
-                />
-              </div>
-              <div className="form-group row m-0 p-0 mb-4">
-                <label htmlFor="password">Password</label>
-                <input
-                  type="password"
-                  className="m-0 mt-2 form-input rounded-pill w-100 p-4 bg-white text-black"
-                  id="password"
-                  placeholder="Enter your password"
-                  name="password"
-                  onChange={handleLoginInputChange}
-                  value={userData.password}
-                  required
-                />
-              </div>
-              <div className="row m-0 p-0 justify-content-between ">
-                <div className="row m-0 p-0 w-auto">
-                  <input type="checkbox" className="w-auto" />
-                  <p className="m-0 p-0 w-auto ps-2">Remember me</p>
-                </div>
-                <Link
-                  to="/forget-password"
-                  className="text-decoration-none text-black w-auto"
-                >
-                  <p className="m-0 p-0 w-auto">Forget Password?</p>
-                </Link>
-              </div>
-              <div className="row m-0 p-0 justify-content-end mt-4">
-                <button
-                  onClick={handleLoginSubmit}
-                  type="submit"
-                  className="login-btn btn text-light rounded-pill ps-5 pe-5 w-auto"
-                >
-                  Login
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      </div>
-    ) : (
-      <div className="login row m-0 p-0 mt-5 pt-5 justify-content-evenly align-items-center ">
-        <div className="col-lg-6 d-none d-lg-flex overflow-hidden ">
-          <img
-            src={registerImg}
-            alt="register image"
-            className="login-Image w-100 rounded-5"
-          />
-        </div>
-        <div className="col-lg-5 d-flex flex-column align-items-center pt-5 pb-5">
-          <p className="m-0 p-0 fw-medium pb-4">Welcome to Learn2Play...!!</p>
-          <div className="row m-0 p-0">
-            <div className="login-tab  rounded-pill w-auto p-2">
-              <button
-                className=" btn text-light rounded-pill ps-5 pe-5 w-auto"
-                onClick={handleSetLoginStatus}
-              >
-                Login
-              </button>
-              <button className="login-btn btn text-light rounded-pill ps-5 pe-5 w-auto">
-                Register
-              </button>
-            </div>
-          </div>
-          <p className="m-0 p-0 mt-5 mb-4   text-secondary">
-            Dive back into your training.
-          </p>
-          <div className="row m-0 p-0 w-100">
-            <form
-              action=""
-              method="post"
-              className="m-0 p-0"
-              onSubmit={handleRegisterSubmit}
-            >
-              <div className="form-group row m-0 p-0 mb-4">
-                <label htmlFor="email">Email</label>
-                <input
-                  type="email"
-                  className="m-0 mt-2 form-input rounded-pill w-100 p-4 bg-white text-black"
-                  id="email"
-                  placeholder="Enter your email"
-                  name="email"
-                  onChange={handleRegisterInputChange}
-                  value={userRegisterDetails.email}
-                />
-              </div>
-              <div className="form-group row m-0 p-0 mb-4">
-                <label htmlFor="firstname">First Name</label>
-                <input
-                  type="firstname"
-                  className="m-0 mt-2 form-input rounded-pill w-100 p-4 bg-white text-black"
-                  id="firstname"
-                  placeholder="Enter your firstname"
-                  name="firstname"
-                  onChange={handleRegisterInputChange}
-                  value={userRegisterDetails.firstname}
-                />
-              </div>
-              <div className="form-group row m-0 p-0 mb-4">
-                <label htmlFor="lastname">Last Name</label>
-                <input
-                  type="lastname"
-                  className="m-0 mt-2 form-input rounded-pill w-100 p-4 bg-white text-black"
-                  id="lastname"
-                  placeholder="Enter your lastname"
-                  name="lastname"
-                  onChange={handleRegisterInputChange}
-                  value={userRegisterDetails.lastname}
-                />
-              </div>
-              <div className="form-group row m-0 p-0 mb-4">
-                <label htmlFor="phone">Phone</label>
-                <input
-                  type="phone"
-                  className="m-0 mt-2 form-input rounded-pill w-100 p-4 bg-white text-black"
-                  id="phone"
-                  placeholder="Enter your phone"
-                  name="phone"
-                  onChange={handleRegisterInputChange}
-                  value={userRegisterDetails.phone}
-                />
-              </div>
-              <div className="form-group row m-0 p-0 mb-4">
-                <label htmlFor="password">Password</label>
-                <input
-                  type="password"
-                  className="m-0 mt-2 form-input rounded-pill w-100 p-4 bg-white text-black"
-                  id="password"
-                  placeholder="Enter your password"
-                  name="password"
-                  onChange={handleRegisterInputChange}
-                  value={userRegisterDetails.password}
-                />
-              </div>
-              <div className="form-group row m-0 p-0 mb-4">
-                <label htmlFor="role">Role</label>
-                <select
-                  className="form-input rounded-pill m-0 mt-2 p-2"
-                  aria-label="select the role"
-                  id="role"
-                  name="role"
-                  onChange={handleRegisterInputChange}
-                  value={userRegisterDetails.role}
-                >
-                  <option value="">Select your role</option>
-                  <option value="player">Player</option>
-                  <option value="mentor">Mentor</option>
-                  <option value="admin">Admin</option>
-                </select>
-              </div>
+        {/* Form Column */}
+        <div className="col-lg-6 col-md-10">
+          <div className="card border-0 shadow-sm p-4 p-md-5 rounded-4 bg-white">
+            <div className="text-center mb-4">
+              <span className="badge bg-warning bg-opacity-10 text-warning px-3 py-2 rounded-pill mb-2">
+                <i className="bi bi-lightning-charge-fill me-1"></i> Learn2Play Sports
+              </span>
+              <h2 className="fw-bold text-dark">
+                {isLoginMode ? "Welcome Back, Athlete!" : "Create Athlete Account"}
+              </h2>
+              <p className="text-secondary small">
+                {isLoginMode
+                  ? "Enter your credentials or use 1-click demo access below"
+                  : "Start mastering your chosen sport with elite drill coaching"}
+              </p>
 
-              <div className="row m-0 p-0 justify-content-between ">
-                <div className="row m-0 p-0 w-auto">
-                  <input type="checkbox" className="w-auto" />
-                  <p className="m-0 p-0 w-auto ps-2">Remember me</p>
-                </div>
-                <Link
-                  to="/forget-password"
-                  className="text-decoration-none text-black w-auto"
-                >
-                  <p className="m-0 p-0 w-auto">Forget Password?</p>
-                </Link>
-              </div>
-              <div className="row m-0 p-0 justify-content-end mt-4">
+              {/* Mode Toggle Tabs */}
+              <div className="btn-group bg-light p-1 rounded-pill w-100 mt-2" role="group">
                 <button
-                  onClick={handleRegisterSubmit}
-                  type="submit"
-                  className="login-btn btn text-light rounded-pill ps-5 pe-5 w-auto"
+                  type="button"
+                  className={`btn rounded-pill fw-semibold py-2 ${
+                    isLoginMode ? "btn-primary text-white shadow-sm" : "btn-light text-secondary"
+                  }`}
+                  onClick={() => setIsLoginMode(true)}
                 >
-                  Register
+                  <i className="bi bi-box-arrow-in-right me-1"></i> Login
+                </button>
+                <button
+                  type="button"
+                  className={`btn rounded-pill fw-semibold py-2 ${
+                    !isLoginMode ? "btn-primary text-white shadow-sm" : "btn-light text-secondary"
+                  }`}
+                  onClick={() => setIsLoginMode(false)}
+                >
+                  <i className="bi bi-person-plus me-1"></i> Register
                 </button>
               </div>
-            </form>
+            </div>
+
+            {/* Quick 1-Click Demo Buttons */}
+            {isLoginMode && (
+              <div className="quick-demo-access mb-4 p-3 bg-light rounded-3 border border-dashed">
+                <div className="d-flex align-items-center justify-content-between mb-2">
+                  <span className="small fw-bold text-secondary">
+                    <i className="bi bi-lightning-fill text-warning me-1"></i> Instant 1-Click Demo
+                  </span>
+                  <span className="badge bg-success-subtle text-success small">Ready to Test</span>
+                </div>
+                <div className="d-grid gap-2">
+                  <button
+                    type="button"
+                    className="btn btn-outline-primary btn-sm rounded-pill fw-medium text-start px-3 py-2 d-flex align-items-center justify-content-between"
+                    onClick={() => executeQuickLogin("student@learn2play.com", "password123")}
+                    disabled={loading}
+                  >
+                    <span>
+                      <i className="bi bi-person-badge me-2"></i>
+                      <strong>Athlete Login</strong> (student@learn2play.com)
+                    </span>
+                    <i className="bi bi-arrow-right"></i>
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-outline-secondary btn-sm rounded-pill fw-medium text-start px-3 py-2 d-flex align-items-center justify-content-between"
+                    onClick={() => executeQuickLogin("coach.alex@learn2play.com", "password123")}
+                    disabled={loading}
+                  >
+                    <span>
+                      <i className="bi bi-trophy-fill text-warning me-2"></i>
+                      <strong>Coach Alex Login</strong> (coach.alex@learn2play.com)
+                    </span>
+                    <i className="bi bi-arrow-right"></i>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {isLoginMode ? (
+              /* LOGIN FORM */
+              <form onSubmit={handleLoginSubmit}>
+                <div className="mb-3">
+                  <label htmlFor="loginEmail" className="form-label small fw-semibold">
+                    Email Address
+                  </label>
+                  <div className="input-group">
+                    <span className="input-group-text bg-light border-end-0 rounded-start-pill ps-3">
+                      <i className="bi bi-envelope text-secondary"></i>
+                    </span>
+                    <input
+                      type="email"
+                      id="loginEmail"
+                      name="email"
+                      className="form-control bg-light border-start-0 rounded-end-pill py-2"
+                      placeholder="e.g. student@learn2play.com"
+                      value={userData.email}
+                      onChange={handleLoginInputChange}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="mb-3">
+                  <div className="d-flex justify-content-between align-items-center">
+                    <label htmlFor="loginPassword" className="form-label small fw-semibold">
+                      Password
+                    </label>
+                    <Link to="/forget-password" className="small text-decoration-none text-muted">
+                      Forgot Password?
+                    </Link>
+                  </div>
+                  <div className="input-group">
+                    <span className="input-group-text bg-light border-end-0 rounded-start-pill ps-3">
+                      <i className="bi bi-key text-secondary"></i>
+                    </span>
+                    <input
+                      type="password"
+                      id="loginPassword"
+                      name="password"
+                      className="form-control bg-light border-start-0 rounded-end-pill py-2"
+                      placeholder="••••••••"
+                      value={userData.password}
+                      onChange={handleLoginInputChange}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  className="btn btn-primary w-100 rounded-pill py-2 fw-semibold shadow-sm mt-3"
+                  disabled={loading}
+                >
+                  {loading ? (
+                    <span>
+                      <span className="spinner-border spinner-border-sm me-2" role="status"></span>
+                      Signing In...
+                    </span>
+                  ) : (
+                    <span>
+                      <i className="bi bi-box-arrow-in-right me-1"></i> Sign In to Dashboard
+                    </span>
+                  )}
+                </button>
+              </form>
+            ) : (
+              /* REGISTER FORM */
+              <form onSubmit={handleRegisterSubmit}>
+                <div className="row g-2 mb-3">
+                  <div className="col-sm-6">
+                    <label className="form-label small fw-semibold">First Name</label>
+                    <input
+                      type="text"
+                      name="firstname"
+                      className="form-control bg-light rounded-pill py-2"
+                      placeholder="First name"
+                      value={userRegisterDetails.firstname}
+                      onChange={handleRegisterInputChange}
+                      required
+                    />
+                  </div>
+                  <div className="col-sm-6">
+                    <label className="form-label small fw-semibold">Last Name</label>
+                    <input
+                      type="text"
+                      name="lastname"
+                      className="form-control bg-light rounded-pill py-2"
+                      placeholder="Last name"
+                      value={userRegisterDetails.lastname}
+                      onChange={handleRegisterInputChange}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="mb-3">
+                  <label className="form-label small fw-semibold">Email Address</label>
+                  <input
+                    type="email"
+                    name="email"
+                    className="form-control bg-light rounded-pill py-2"
+                    placeholder="Enter your email"
+                    value={userRegisterDetails.email}
+                    onChange={handleRegisterInputChange}
+                    required
+                  />
+                </div>
+
+                <div className="row g-2 mb-3">
+                  <div className="col-sm-6">
+                    <label className="form-label small fw-semibold">Phone Number</label>
+                    <input
+                      type="tel"
+                      name="phone"
+                      className="form-control bg-light rounded-pill py-2"
+                      placeholder="+1 234 567 890"
+                      value={userRegisterDetails.phone}
+                      onChange={handleRegisterInputChange}
+                      required
+                    />
+                  </div>
+                  <div className="col-sm-6">
+                    <label className="form-label small fw-semibold">I Want To</label>
+                    <select
+                      name="role"
+                      className="form-select bg-light rounded-pill py-2"
+                      value={userRegisterDetails.role}
+                      onChange={handleRegisterInputChange}
+                    >
+                      <option value="student">Learn & Train (Athlete)</option>
+                      <option value="teacher">Coach & Teach (Mentor)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="mb-3">
+                  <label className="form-label small fw-semibold">Password</label>
+                  <input
+                    type="password"
+                    name="password"
+                    className="form-control bg-light rounded-pill py-2"
+                    placeholder="Create a secure password"
+                    value={userRegisterDetails.password}
+                    onChange={handleRegisterInputChange}
+                    required
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="btn btn-primary w-100 rounded-pill py-2 fw-semibold shadow-sm mt-3"
+                  disabled={loading}
+                >
+                  {loading ? (
+                    <span>
+                      <span className="spinner-border spinner-border-sm me-2" role="status"></span>
+                      Registering...
+                    </span>
+                  ) : (
+                    <span>
+                      <i className="bi bi-person-check me-1"></i> Complete Registration
+                    </span>
+                  )}
+                </button>
+              </form>
+            )}
           </div>
         </div>
       </div>
-    );
-  }
+    </div>
+  );
 };
 
 export default Login;

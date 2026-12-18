@@ -85,7 +85,23 @@ const AddCourse = async (req, res) => {
 
 const ViewCourses = async (req, res) => {
   try {
-    const courses = await CourseModel.find().populate("teacherId");
+    const { category, search, sport } = req.query;
+    let query = {};
+    if (category) {
+      query.courseCategory = { $regex: new RegExp(category, "i") };
+    }
+    if (sport) {
+      query.courseCategory = { $regex: new RegExp(sport, "i") };
+    }
+    if (search) {
+      query.$or = [
+        { courseTitle: { $regex: new RegExp(search, "i") } },
+        { courseCategory: { $regex: new RegExp(search, "i") } },
+        { aboutCourse: { $regex: new RegExp(search, "i") } },
+        { tagItems: { $elemMatch: { $regex: new RegExp(search, "i") } } }
+      ];
+    }
+    const courses = await CourseModel.find(query).populate("teacherId").populate("reviews");
     if (!courses) {
       return res.status(httpStatusCode.BAD_REQUEST).json({
         success: false,
@@ -109,12 +125,17 @@ const ViewCourses = async (req, res) => {
 
 const ViewCourseDetailByID = async (req, res) => {
   try {
-    const { courseId } = req.body;
-    const course = await CourseModel.findById(courseId).populate("teacherId");
+    const courseId = req.params.courseId || req.body.courseId;
+    const course = await CourseModel.findById(courseId)
+      .populate("teacherId")
+      .populate({
+        path: "reviews",
+        populate: { path: "student", select: "firstname lastname username profileImage" }
+      });
     if (!course) {
       return res.status(httpStatusCode.BAD_REQUEST).json({
         success: false,
-        message: "something is wrong in the course model!",
+        message: "Course not found",
       });
     }
 
@@ -186,12 +207,12 @@ const EnrolledCourseByStudentId = async (req, res) => {
         message: "You are already enrolled in this course!!",
       });
     }
-    const enrolled = student.enrolledCourses.push(courseId);
-    student.save();
+    student.enrolledCourses.push(courseId);
+    await student.save();
     return res.status(httpStatusCode.OK).json({
       success: true,
       message: "Enrolled successfully!!",
-      data: enrolled,
+      data: student.enrolledCourses,
     });
   } catch (error) {
     return res.status(httpStatusCode.INTERNAL_SERVER_ERROR).json({
@@ -206,7 +227,10 @@ const EnrolledCourseByStudentId = async (req, res) => {
 const ViewEnrolledStudentId=async (req,res)=>{
   try{
     const studentId=req.user._id;
-    const student=await StudentModel.findById(studentId).populate('enrolledCourses');
+    const student = await StudentModel.findById(studentId).populate({
+      path: 'enrolledCourses',
+      populate: { path: 'teacherId' }
+    });
     if(!student){
       return res.status(httpStatusCode.NOT_FOUND).json({
         success:false,

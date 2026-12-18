@@ -42,6 +42,21 @@ const CourseSchema = new mongoose.Schema(
       ref: "teacher",
       required: false,
     },
+    sport: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "sport",
+      required: false,
+    },
+    // Ordered lessons/drills. Progress tracking marks these complete.
+    modules: [
+      {
+        title: { type: String, required: true },
+        description: { type: String },
+        videoLink: { type: String },
+        kind: { type: String, enum: ["lesson", "drill", "quiz"], default: "lesson" },
+        durationMinutes: { type: Number, default: 10 },
+      },
+    ],
     status: {
       type: String,
       required: false,

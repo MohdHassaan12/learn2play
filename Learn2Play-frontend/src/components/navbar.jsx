@@ -1,3 +1,4 @@
+import { API_URL } from "../config";
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { decode } from "jwt-js-decode";
@@ -37,14 +38,23 @@ const Navbar = () => {
   });
 
   useEffect(() => {
-
     const token = localStorage.getItem("token");
     if (token) {
-      setIsUser(true);
-      let jwt = decode(token);
-      setUserDetails(jwt.payload.user);
-      setProfileLink(`/${jwt.payload.user.role}`);
-
+      try {
+        let jwt = decode(token);
+        if (jwt?.payload?.user) {
+          setIsUser(true);
+          setUserDetails(jwt.payload.user);
+          setProfileLink(`/${jwt.payload.user.role || 'student'}`);
+        } else {
+          setIsUser(false);
+          localStorage.removeItem("token");
+        }
+      } catch (err) {
+        console.error("Invalid token in navbar:", err);
+        setIsUser(false);
+        localStorage.removeItem("token");
+      }
     } else {
       setIsUser(false);
     }
@@ -109,7 +119,7 @@ const Navbar = () => {
                     style={{ backgroundColor: "#D9D9D9", height: '48px', width: '48px' }}
                   >
                     <img
-                      src={userProfileImage ? `${import.meta.env.VITE_API_URL_REMOTE}/uploads/${userProfileImage}` : (userDetails.profileImage ? `${import.meta.env.VITE_API_URL_REMOTE}/uploads/${userDetails.profileImage}` : InstructorImg)}
+                      src={userProfileImage ? `${API_URL}/uploads/${userProfileImage}` : (userDetails.profileImage ? `${API_URL}/uploads/${userDetails.profileImage}` : InstructorImg)}
                       alt="instructor image"
                       className="instructorImg rounded-circle"
                       style={{ height: '48px', width: '48px', objectFit: 'cover' }}
@@ -121,8 +131,24 @@ const Navbar = () => {
                   >
                     {userDetails.username}
                   </p>
+                  <span className="badge bg-warning bg-opacity-25 text-warning small ms-1">
+                    {userDetails.role === "teacher" ? "Coach" : userDetails.role === "admin" ? "Admin" : "Athlete"}
+                  </span>
                 </div>
               </Link>
+              <button
+                className="btn btn-outline-danger btn-sm rounded-pill ms-2 px-2 py-1"
+                title="Log Out"
+                onClick={(e) => {
+                  e.preventDefault();
+                  localStorage.removeItem("token");
+                  setIsUser(false);
+                  setUserDetails(null);
+                  navigate("/login");
+                }}
+              >
+                <i className="bi bi-box-arrow-right"></i>
+              </button>
             </div>
           ) : (
             <div className="d-flex justify-content-end gap-3 ms-3">
@@ -227,7 +253,7 @@ const Navbar = () => {
                       style={{ backgroundColor: "#D9D9D9" }}
                     >
                       <img
-                        src={userProfileImage ? `${import.meta.env.VITE_API_URL_REMOTE}/uploads/${userProfileImage}` : (userDetails.profileImage ? `${import.meta.env.VITE_API_URL_REMOTE}/uploads/${userDetails.profileImage}` : InstructorImg)}
+                        src={userProfileImage ? `${API_URL}/uploads/${userProfileImage}` : (userDetails.profileImage ? `${API_URL}/uploads/${userDetails.profileImage}` : InstructorImg)}
                         alt="instructor image"
                         className="instructorImg  rounded-circle"
                         style={{ height: '50px', width: '50px' }}

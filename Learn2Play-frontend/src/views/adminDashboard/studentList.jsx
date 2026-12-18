@@ -1,9 +1,5 @@
-const StudentList = () => {
-  return (
-    <>
-      <h1>Student list</h1>
-    </>
-  );
-};
+import AccountsList from "./accountsList";
+
+const StudentList = () => <AccountsList kind="player" />;
 
 export default StudentList;

@@ -51,33 +51,42 @@ cd learn2play
 ```
 
 ### 2. Backend Setup
-Navigate to the backend environment and install dependencies:
 ```bash
 cd Learn2Play-backend
 npm install
+cp .env.example .env      # then edit MONGO_URL and JWT_SECRET
+npm run seed              # loads sports, courses, demo accounts and sample progress
+npm start
 ```
-Provide the necessary Environment Variables. Create a `.env` file in the `Learn2Play-backend` directory:
-```env
-PORT=5000
-MONGO_URL=your_mongodb_connection_string
-# Add credentials for Stripe, Twilio, NodeMailer, JWT_SECRET, etc.
-```
-Kickstart the backend server:
-```bash
-npm run start
-```
+The API runs on `http://localhost:8000`. Without SMTP settings, emails (including
+password-reset codes) are printed to the server console.
+
+Demo accounts created by the seed (password `password123` for all):
+
+| Role | Email |
+|------|-------|
+| Athlete | student@learn2play.com |
+| Mentor | coach.alex@learn2play.com |
+| Mentor | coach.rahul@learn2play.com |
+| Admin | admin@learn2play.com |
 
 ### 3. Frontend Setup
-Open a new terminal window, navigate to the frontend directory, and install dependencies:
 ```bash
 cd Learn2Play-frontend
 npm install
-```
-Configure environment variables based on `.env.sample`.
-Launch the Vite development server:
-```bash
+cp .env.sample .env       # VITE_API_URL_REMOTE defaults to http://localhost:8000
 npm run dev
 ```
+Open `http://localhost:5173`.
+
+## 🧩 Modules (as in the project report)
+| Module | What works |
+|--------|-----------|
+| Authentication | Register and log in as player or mentor, hashed passwords, JWT, forgot password with an emailed 6-digit code |
+| Admin | Live platform analytics, approve or suspend players and mentors, course list |
+| Mentor | Create courses, see each athlete's progress, send feedback with a rating |
+| Player | Enroll, wishlist, reviews, forum Q&A, mark lessons complete, log independent practice sessions with a weekly chart |
+| Sports | Sports stored in the database (indoor or outdoor) with rules, key skills, a professional roadmap, courses and mentors |
 
 ## 🎯 Project Achievements
 - Architected an immersive sports tracking platform providing personalized learning paths for athletes via online coaching.
