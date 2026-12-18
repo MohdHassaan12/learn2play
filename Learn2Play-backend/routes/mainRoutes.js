@@ -77,6 +77,7 @@ Router.post("/upload-profile", upload.single("profileImage"));
 //course routes
 Router.post("/add-course", verifyToken, AddCourse);
 Router.get("/view-courses", ViewCourses);
+Router.get("/courses/:courseId", ViewCourseDetailByID);
 Router.post(
   "/view-course-teacher-publish",
   verifyToken,

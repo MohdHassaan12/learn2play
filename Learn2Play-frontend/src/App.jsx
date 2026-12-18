@@ -27,7 +27,9 @@ import 'react-quill/dist/quill.snow.css';
 import SportsDetails from "./views/sportsDetails";
 
 
-ReactQuill.Quill.debug('warn');
+if (ReactQuill?.Quill?.debug) {
+  ReactQuill.Quill.debug('warn');
+}
 
 function App() {
   return (

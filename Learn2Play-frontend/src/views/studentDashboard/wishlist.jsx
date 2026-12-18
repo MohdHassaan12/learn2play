@@ -43,9 +43,9 @@ const Wishlist = () => {
           <CourseItems
             key={course._id}
             id={course._id}
-            title={course.courseTitle}
-            category={course.courseCategory}
-            instructor={course.teacherId.firstname}
+            title={course.courseTitle || course.title}
+            category={course.courseCategory || course.category}
+            instructor={course.teacherId?.username || course.teacherId?.firstname || "Coach"}
           />
         ))
       ) : (

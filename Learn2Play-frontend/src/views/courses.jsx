@@ -1,7 +1,7 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import axios from "axios";
-import VARIABLES from "../../environmentVariables";
+import { toast } from "react-toastify";
 
 import CourseCategoryItem from "../components/courseCategoryItem";
 import CourseItems from "../components/courseItem";
@@ -13,443 +13,437 @@ import courseImg4 from "../assets/images/blog-list-item-3.png";
 
 // Import Swiper React components
 import { Swiper, SwiperSlide } from "swiper/react";
-
-// Import Swiper styles
 import "swiper/css";
 import "swiper/css/pagination";
-
-// import required modules
 import { Autoplay, Pagination } from "swiper/modules";
 
-const Courses = ({ type = 'all' }) => {
-  const [searchParams] = useSearchParams();
-  const [courseList, setCourseList] = useState();
+const Courses = ({ type = "all" }) => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [courseList, setCourseList] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [selectedSport, setSelectedSport] = useState(searchParams.get('sport'));
 
-  const handleViewCourseList = async () => {
+  // Active filters
+  const [selectedSport, setSelectedSport] = useState(searchParams.get("sport") || "");
+  const [searchQuery, setSearchQuery] = useState(searchParams.get("search") || "");
+  const [selectedLevel, setSelectedLevel] = useState("all");
+
+  const courseImgArr = [courseImg1, courseImg2, courseImg3, courseImg4];
+
+  const sportsCategories = [
+    { id: "all", name: "All Sports", icon: "bi-trophy", count: 6 },
+    { id: "football", name: "Football", icon: "bi-dribbble", count: 1 },
+    { id: "cricket", name: "Cricket", icon: "bi-bullseye", count: 1 },
+    { id: "basketball", name: "Basketball", icon: "bi-circle", count: 1 },
+    { id: "tennis", name: "Tennis", icon: "bi-circle-fill", count: 1 },
+    { id: "swimming", name: "Swimming", icon: "bi-water", count: 1 },
+    { id: "tabletennis", name: "Table Tennis", icon: "bi-record-circle", count: 1 },
+  ];
+
+  const trainingPillars = [
+    {
+      name: "Ball Mastery & Scanning",
+      iconName: "dribbble",
+      iconColor: "#2563EB",
+      iconBgColor: "rgba(37,99,235,0.15)",
+      details: "Explosive first touch and 360-degree vision under high pressure",
+    },
+    {
+      name: "Batting & Bowling Power",
+      iconName: "bullseye",
+      iconColor: "#059669",
+      iconBgColor: "rgba(5,150,105,0.15)",
+      details: "Weight transfer drives, seam rotation, and modern power hitting",
+    },
+    {
+      name: "Shooting Form & Handles",
+      iconName: "circle",
+      iconColor: "#EA580C",
+      iconBgColor: "rgba(234,88,12,0.15)",
+      details: "Crossover footwork, high arc releases, and perimeter lockdown",
+    },
+    {
+      name: "Kinetic Serves & Topspin",
+      iconName: "circle-fill",
+      iconColor: "#D97706",
+      iconBgColor: "rgba(217,119,6,0.15)",
+      details: "Full body rotational torque, kick serves, and split-step agility",
+    },
+    {
+      name: "Hydrodynamic EVF Catch",
+      iconName: "water",
+      iconColor: "#0284C7",
+      iconBgColor: "rgba(2,132,199,0.15)",
+      details: "Early vertical forearm pull, streamline turns, and 4-stroke rhythm",
+    },
+    {
+      name: "Spin Loops & Rapid Reflex",
+      iconName: "record-circle",
+      iconColor: "#7C3AED",
+      iconBgColor: "rgba(124,58,237,0.15)",
+      details: "Deceptive pendulum serves, backspin brush contact, and 3rd ball attacks",
+    },
+    {
+      name: "High-Performance Aerobics",
+      iconName: "heart-pulse-fill",
+      iconColor: "#EF4444",
+      iconBgColor: "rgba(239,68,68,0.15)",
+      details: "Match endurance, sprint intervals, and rotational core stability",
+    },
+    {
+      name: "Tactical Match IQ",
+      iconName: "diagram-3-fill",
+      iconColor: "#0F766E",
+      iconBgColor: "rgba(15,118,110,0.15)",
+      details: "Spatial positioning, game flow management, and winning clutch points",
+    },
+  ];
+
+  const fetchCourses = async () => {
     try {
+      setLoading(true);
       const response = await axios.get(
         `${import.meta.env.VITE_API_URL_REMOTE}/view-courses`
       );
-      if (response.status === 200) {
-        let courses = response.data.data || [];
-
-        if (type === 'sports') {
-          courses = courses.filter(course =>
-            ['Football', 'Cricket', 'Basketball', 'Tennis', 'Swimming', 'Table Tennis']
-              .includes(course.category)
-          );
-
-          // Further filter by selected sport if specified
-          if (selectedSport) {
-            courses = courses.filter(course =>
-              course.category.toLowerCase() === selectedSport.toLowerCase()
-            );
-          }
-        }
-
-        setCourseList(courses);
+      if (response.status === 200 && response.data.data) {
+        setCourseList(response.data.data);
       }
     } catch (error) {
-      console.error('Error fetching courses:', error);
-      toast.error('Failed to load courses');
+      console.error("Error fetching courses:", error);
+      toast.error("Failed to load athletic courses");
     } finally {
       setLoading(false);
     }
   };
 
-  const sportsCategories = [
-    { id: 'football', name: 'Football', icon: 'bi-dribbble', count: 12 },
-    { id: 'cricket', name: 'Cricket', icon: 'bi-bullseye', count: 8 },
-    { id: 'basketball', name: 'Basketball', icon: 'bi-circle', count: 10 },
-    { id: 'tennis', name: 'Tennis', icon: 'bi-circle-fill', count: 6 },
-    { id: 'swimming', name: 'Swimming', icon: 'bi-water', count: 4 },
-    { id: 'tabletennis', name: 'Table Tennis', icon: 'bi-record-circle', count: 5 }
-  ];
-
-  const courseImgArr = [courseImg1, courseImg2, courseImg3, courseImg4];
+  useEffect(() => {
+    fetchCourses();
+  }, []);
 
   useEffect(() => {
-    handleViewCourseList();
-  }, [type, selectedSport]); // Re-fetch when type or selected sport changes
-
-  useEffect(() => {
-    setSelectedSport(searchParams.get('sport'));
+    const sportParam = searchParams.get("sport");
+    const searchParam = searchParams.get("search");
+    if (sportParam) setSelectedSport(sportParam);
+    if (searchParam) setSearchQuery(searchParam);
   }, [searchParams]);
-  const isSportsView = type === 'sports';
 
-  if (loading) {
-    return (
-      <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '60vh' }}>
-        <div className="spinner-border text-primary" role="status">
-          <span className="visually-hidden">Loading...</span>
-        </div>
-      </div>
-    );
-  }
+  const handleSportPillClick = (sportId) => {
+    if (sportId === "all") {
+      setSelectedSport("");
+      setSearchParams((prev) => {
+        prev.delete("sport");
+        return prev;
+      });
+    } else {
+      setSelectedSport(sportId);
+      setSearchParams((prev) => {
+        prev.set("sport", sportId);
+        return prev;
+      });
+    }
+  };
+
+  // Filter courses locally based on search, sport pill, and level
+  const filteredCourses = courseList.filter((course) => {
+    const title = (course.courseTitle || course.title || "").toLowerCase();
+    const category = (course.courseCategory || course.category || "").toLowerCase();
+    const about = (course.aboutCourse || "").toLowerCase();
+    const query = searchQuery.toLowerCase().trim();
+
+    // Sport filter
+    if (selectedSport && selectedSport !== "all") {
+      const normalizedSport = selectedSport.toLowerCase().replace(/\s+/g, "");
+      const normalizedCategory = category.replace(/\s+/g, "");
+      if (!normalizedCategory.includes(normalizedSport)) {
+        return false;
+      }
+    }
+
+    // Search query filter
+    if (query) {
+      const matchesTitle = title.includes(query);
+      const matchesCat = category.includes(query);
+      const matchesAbout = about.includes(query);
+      const matchesTags = Array.isArray(course.tagItems) &&
+        course.tagItems.some((t) => t.toLowerCase().includes(query));
+      if (!matchesTitle && !matchesCat && !matchesAbout && !matchesTags) {
+        return false;
+      }
+    }
+
+    return true;
+  });
 
   return (
-    <div className="courses row m-0 p-0 pt-lg-4 mt-5">
-      <div className="container">
-        <h1 className="text-center mb-4">{isSportsView ? 'Sports Training Courses' : 'All Courses'}</h1>
-        <p className="text-center text-muted mb-5">
-          {isSportsView
-            ? 'Master your favorite sports with expert guidance and personalized training programs'
-            : 'Explore our wide range of courses designed to help you achieve your learning goals'}
+    <div className="courses-page container my-5 py-3">
+      {/* HEADER SECTION */}
+      <div className="text-center mb-5">
+        <span className="badge bg-warning bg-opacity-10 text-dark px-3 py-2 rounded-pill mb-2 fw-semibold">
+          <i className="bi bi-trophy-fill text-warning me-1"></i> Pro Masterclasses
+        </span>
+        <h1 className="display-5 fw-bold text-dark mb-2">
+          {selectedSport
+            ? `${selectedSport.charAt(0).toUpperCase() + selectedSport.slice(1)} Training Academy`
+            : "Athletic Training Masterclasses"}
+        </h1>
+        <p className="lead text-secondary col-lg-8 mx-auto">
+          Master any sport with step-by-step video lessons, solo practice drills, and direct feedback from world-class international coaches.
         </p>
-      </div>
-      {isSportsView && (
-        <div className="container mt-4 mb-5">
-          <h4 className="mb-4">Browse by Sport {selectedSport && `- ${selectedSport.charAt(0).toUpperCase() + selectedSport.slice(1)}`}</h4>
-          <div className="row g-4">
-            {sportsCategories.map((category) => (
-              <div key={category.id} className="col-md-4 col-lg-2">
-                <Link
-                  to={`/courses?sport=${category.id}`}
-                  className="text-decoration-none"
+
+        {/* SEARCH AND FILTER BAR */}
+        <div className="row justify-content-center mt-4">
+          <div className="col-lg-8">
+            <div className="p-1 bg-white rounded-pill shadow-sm border d-flex align-items-center">
+              <i className="bi bi-search text-muted ms-3 fs-5"></i>
+              <input
+                type="text"
+                className="form-control border-0 bg-transparent px-3 py-2 shadow-none"
+                placeholder="Search by technique, drill name, or coach (e.g. Dribbling, Serve, Spin)..."
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setSearchParams((prev) => {
+                    if (e.target.value) prev.set("search", e.target.value);
+                    else prev.delete("search");
+                    return prev;
+                  });
+                }}
+              />
+              {searchQuery && (
+                <button
+                  className="btn btn-link text-muted me-2"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setSearchParams((prev) => {
+                      prev.delete("search");
+                      return prev;
+                    });
+                  }}
                 >
-                  <div className="card h-100 shadow-sm hover-effect">
-                    <div className="card-body text-center">
-                      <div className="display-4 mb-3">
-                        <i className={`bi ${category.icon}`}></i>
-                      </div>
-                      <h5 className="card-title">{category.name}</h5>
-                      <p className="card-text text-muted">{category.count} Courses</p>
-                    </div>
-                  </div>
-                </Link>
+                  <i className="bi bi-x-circle-fill"></i>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* SPORT FILTER PILLS */}
+        <div className="d-flex flex-wrap justify-content-center gap-2 mt-4">
+          {sportsCategories.map((cat) => {
+            const isActive =
+              cat.id === "all" ? !selectedSport : selectedSport.toLowerCase().replace(/\s+/g, "") === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                className={`btn rounded-pill px-3 py-2 fw-medium d-flex align-items-center gap-2 transition-all ${
+                  isActive
+                    ? "btn-primary text-white shadow-sm"
+                    : "btn-light text-secondary border"
+                }`}
+                onClick={() => handleSportPillClick(cat.id)}
+              >
+                <i className={`bi ${cat.icon}`}></i>
+                <span>{cat.name}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ACTIVE COURSES SWIPER HIGHLIGHT */}
+      <div className="mb-5 p-4 rounded-4 bg-light border">
+        <div className="d-flex justify-content-between align-items-center mb-3">
+          <h5 className="fw-bold text-dark m-0">
+            <i className="bi bi-lightning-fill text-warning me-2"></i>
+            Daily Drill Progressions
+          </h5>
+          <span className="badge bg-white text-secondary border rounded-pill px-3 py-2">
+            Solo Micro-Drills
+          </span>
+        </div>
+        <Swiper
+          slidesPerView={3}
+          spaceBetween={24}
+          loop={true}
+          autoplay={{
+            delay: 3500,
+            disableOnInteraction: false,
+          }}
+          pagination={{
+            clickable: true,
+          }}
+          modules={[Autoplay, Pagination]}
+          breakpoints={{
+            0: { slidesPerView: 1 },
+            768: { slidesPerView: 2 },
+            1024: { slidesPerView: 3 },
+          }}
+          className="pb-4"
+        >
+          <SwiperSlide>
+            <ProgressCourseItem
+              title="First Touch & Spatial Scanning"
+              category="Football"
+              progress={80}
+              nextLesson="High-Pressure Wall Rebounds"
+            />
+          </SwiperSlide>
+          <SwiperSlide>
+            <ProgressCourseItem
+              title="Weight Transfer & Front Foot Drives"
+              category="Cricket"
+              progress={65}
+              nextLesson="Playing In-Swing & Seam Movement"
+            />
+          </SwiperSlide>
+          <SwiperSlide>
+            <ProgressCourseItem
+              title="Crossover Handles & Step-Backs"
+              category="Basketball"
+              progress={50}
+              nextLesson="Perimeter Lockdown Footwork"
+            />
+          </SwiperSlide>
+          <SwiperSlide>
+            <ProgressCourseItem
+              title="Kinetic Chain Serve Pronation"
+              category="Tennis"
+              progress={70}
+              nextLesson="Heavy Topspin Baseline Drills"
+            />
+          </SwiperSlide>
+        </Swiper>
+      </div>
+
+      {/* MAIN COURSE CATALOG GRID */}
+      <div className="catalog-section mb-5">
+        <div className="d-flex justify-content-between align-items-center mb-4">
+          <div>
+            <h4 className="fw-bold text-dark mb-1">
+              Available Masterclasses
+              <span className="text-muted fs-6 ms-2">({filteredCourses.length})</span>
+            </h4>
+            <p className="text-secondary small mb-0">
+              {selectedSport
+                ? `Showing masterclasses for ${selectedSport}`
+                : "All verified sports masterclasses with curriculum breakdowns"}
+            </p>
+          </div>
+          {selectedSport && (
+            <button
+              className="btn btn-outline-secondary btn-sm rounded-pill"
+              onClick={() => handleSportPillClick("all")}
+            >
+              Clear Filter
+            </button>
+          )}
+        </div>
+
+        {loading ? (
+          <div className="text-center py-5">
+            <div className="spinner-border text-primary" role="status"></div>
+            <p className="text-muted mt-2">Loading courses...</p>
+          </div>
+        ) : filteredCourses.length > 0 ? (
+          <div className="row g-4">
+            {filteredCourses.map((course, index) => (
+              <div key={course._id} className="col-12 col-md-6 col-lg-4">
+                <CourseItems
+                  id={course._id}
+                  title={course.courseTitle || course.title}
+                  category={course.courseCategory || course.category}
+                  instructor={
+                    course.teacherId?.username ||
+                    course.teacherId?.firstname ||
+                    course.instructor ||
+                    "Pro Coach"
+                  }
+                  duration={course.duration || "12 Hours"}
+                  rating={4.9}
+                  students={course.students || 1200}
+                  level="All Levels"
+                  img={courseImgArr[index % courseImgArr.length]}
+                />
               </div>
             ))}
           </div>
-        </div>
-      )}
-
-      {/* Course List */}
-      <div className="progressCourseRow m-0 p-0 justify-content-center">
-        {(!courseList || courseList.length === 0) && (
-          <div className="text-center py-5">
-            <h3>No courses found</h3>
-            <p className="text-muted">
-              {selectedSport
-                ? `No courses available for ${selectedSport}. Please check back later.`
-                : 'No courses available at the moment.'}
+        ) : (
+          <div className="text-center py-5 bg-light rounded-4 border">
+            <i className="bi bi-search fs-1 text-muted mb-3 d-block"></i>
+            <h5 className="fw-bold text-dark">No courses match your search</h5>
+            <p className="text-muted small">
+              Try adjusting your search terms or select "All Sports".
             </p>
+            <button
+              className="btn btn-primary rounded-pill px-4"
+              onClick={() => {
+                setSearchQuery("");
+                setSelectedSport("");
+                setSearchParams({});
+              }}
+            >
+              Reset All Filters
+            </button>
           </div>
         )}
-        <div className="container pt-5 pb-5">
-          <div className="row m-0 p-0 justify-content-between ">
-            <h4 className="m-0 p-0 w-auto mb-4">
-              Featured Sports Courses
-            </h4>
-            <Link
-              className="w-auto text-decoration-none "
-              style={{ color: "#49BBBD" }}
-            >
-              <p className="m-0 p-0 w-auto fw-medium ">View history</p>
-            </Link>
-          </div>
-          <div className="row m-0 p-0">
-            <Swiper
-              slidesPerView={3}
-              spaceBetween={30}
-              loop={true}
-              autoplay={{
-                delay: 2500,
-                disableOnInteraction: false,
-              }}
-              pagination={{
-                clickable: true,
-                className: "swiper-pagination-top-spacing",
-              }}
-              modules={[Autoplay, Pagination]}
-              breakpoints={{
-                // When window width is <= 640px, show only 1 slide
-                0: {
-                  slidesPerView: 1,
-                },
-                // When window width is <= 768px, show 2 slides
-                768: {
-                  slidesPerView: 2,
-                },
-                1000: {
-                  slidesPerView: 3,
-                },
-              }}
-              className="mySwiper"
-            >
-              <SwiperSlide>
-                <ProgressCourseItem
-                  title="Professional Football Training"
-                  category="Football"
-                  progress={75}
-                  nextLesson="Advanced Dribbling Techniques"
-                />
-              </SwiperSlide>
-              <SwiperSlide>
-                <ProgressCourseItem
-                  title="Cricket Mastery Program"
-                  category="Cricket"
-                  progress={60}
-                  nextLesson="Spin Bowling Fundamentals"
-                />
-              </SwiperSlide>
-              <SwiperSlide>
-                <ProgressCourseItem
-                  title="Basketball Skills Development"
-                  category="Basketball"
-                  progress={45}
-                  nextLesson="Three-Point Shooting"
-                />
-              </SwiperSlide>
-              <SwiperSlide>
-                <ProgressCourseItem
-                  title="Tennis Excellence Program"
-                  category="Tennis"
-                  progress={30}
-                  nextLesson="Serve Techniques"
-                />
-              </SwiperSlide>
-              <SwiperSlide>
-                <ProgressCourseItem />
-              </SwiperSlide>
-              <SwiperSlide>
-                <ProgressCourseItem />
-              </SwiperSlide>
-              <SwiperSlide>
-                <ProgressCourseItem />
-              </SwiperSlide>
-            </Swiper>
-          </div>
-        </div>
       </div>
-      {/**course category list */}
-      <div className="courseCategoryList">
-        <div className="container  mt-5 mb-5">
-          <h4 className="m-0 p-0">Choice favourite sports from top category</h4>
-          <div className="row m-0 p-0">
-            <CourseCategoryItem
-              name="Sports"
-              iconName="brush-fill"
-              iconColor="#49BBBD"
-              iconBgColor="rgba(73,187,189,0.3)"
-              details="Hello"
-            />
-            <CourseCategoryItem
-              name="Development"
-              iconName="building"
-              iconColor="#5B72EE"
-              iconBgColor="rgba(91,114,238,0.3)"
-              details="Hello hi"
-            />
-            <CourseCategoryItem
-              name="Web Development"
-              iconName="database-fill"
-              iconColor="#9DCCFF"
-              iconBgColor="rgba(157,204,255,0.3)"
-              details="Hello"
-            />
-            <CourseCategoryItem
-              name="Business"
-              iconName="briefcase"
-              iconColor="#00CBB8"
-              iconBgColor="rgba(0,203,184,0.3)"
-              details="Hello"
-            />
-            <CourseCategoryItem
-              name="Marketing"
-              iconName="shop-window"
-              iconColor="#F48C06"
-              iconBgColor="rgba(244,140,6,0.3)"
-              details="Hello"
-            />
-            <CourseCategoryItem
-              name="Photography"
-              iconName="camera-fill"
-              iconColor="#EE645B"
-              iconBgColor="rgba(238,100,91,0.3)"
-              details="Hello"
-            />
-            <CourseCategoryItem
-              name="Acting"
-              iconName="film"
-              iconColor="#252641"
-              iconBgColor="rgba(37,38,65,0.3)"
-              details="Hello"
-            />
-            <CourseCategoryItem
-              name="Business"
-              iconName="brush-fill"
-              iconColor="#00CBB8"
-              iconBgColor="rgba(0,203,184,0.3)"
-              details="Hello"
-            />
-          </div>
+
+      {/* TRAINING PILLARS CATEGORIES */}
+      <div className="training-pillars-section mt-5 pt-4 border-top">
+        <div className="text-center mb-4">
+          <span className="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill mb-2">
+            Skill Disciplines
+          </span>
+          <h3 className="fw-bold text-dark">Core Athletic Training Pillars</h3>
+          <p className="text-secondary small col-lg-7 mx-auto">
+            Our masterclasses are engineered around 8 fundamental pillars that transform casual players into tournament competitors.
+          </p>
         </div>
-      </div>
-      {/* course list */}
-      <div
-        className="pt-3 pb-5"
-        style={{ backgroundColor: "rgba(157,204,255,0.2)" }}
-      >
-        <div className="container mt-5 mb-5">
-          <div className="row m-0 p-0 justify-content-between mt-4 mb-4">
-            <h5 className="m-0 p-0 w-auto">Recommended for you</h5>
-            <Link
-              to="/courses"
-              className="w-auto text-decoration-none fw-medium"
-              style={{ color: "#49BBBD" }}
-            >
-              see all
-            </Link>
-          </div>
-          <div className="row g-4 mt-4">
-            {loading ? (
-              <p>Loading...</p>
-            ) : (
-              courseList.map((course, index) => (
-                <div key={course._id} className="col-12 col-md-6 col-lg-3">
-                  <CourseItems
-                    id={course._id}
-                    title={course.courseTitle}
-                    category={course.courseCategory}
-                    instructor={course.teacherId.firstname}
-                    img={courseImgArr[index]}
-                  />
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-      </div>
-      <div className="courses-section py-5 d-flex flex-column align-items-center  ">
-        <div className="container mt-5">
-          <div className="row m-0 p-0 justify-content-between mt-4 mb-4">
-            <h5 className="m-0 p-0 w-auto">Get choice of your course</h5>
-            <Link
-              to="/courses"
-              className="w-auto text-decoration-none fw-medium"
-              style={{ color: "#49BBBD" }}
-            >
-              see all
-            </Link>
-          </div>
-          <div className="row g-4">
-            <div className="col-12 col-md-6 col-lg-3">
-              <CourseItems
-                key="10001"
-                title="Beginner Football Skills"
-                category="Football"
-                instructor="Amaan"
+
+        <div className="row g-3">
+          {trainingPillars.map((pillar, index) => (
+            <div key={index} className="col-12 col-sm-6 col-lg-3">
+              <CourseCategoryItem
+                name={pillar.name}
+                iconName={pillar.iconName}
+                iconColor={pillar.iconColor}
+                iconBgColor={pillar.iconBgColor}
+                details={pillar.details}
               />
             </div>
-            <div className="col-12 col-md-6 col-lg-3">
-              <CourseItems
-                key="10002"
-                title="Table Tennis Fundamentals"
-                category="TT"
-                instructor="Nabeel"
-              />
-            </div>
-            <div className="col-12 col-md-6 col-lg-3">
-              <CourseItems
-                key="10003"
-                title="Match Strategy & Tactics"
-                category="General Sport"
-                instructor="Hassan"
-              />
-            </div>
-            <div className="col-12 col-md-6 col-lg-3">
-              <CourseItems
-                key="10004"
-                title="Advanced Stroke Refinement"
-                category="Swimming"
-                instructor="Shahid"
-              />
-            </div>
-          </div>
+          ))}
         </div>
       </div>
 
-      {/**online coaching remote */}
-      <div className=" m-0 mt-5 p-0 d-flex justify-content-center ">
-        <div className="learningnow container">
-          <div
-            className="card p-5 rounded-4 d-flex align-items-center  justify-content-center "
-            style={{ backgroundColor: "#252641" }}
-          >
-            <h4 className="m-0 p-0 w-auto text-light">
-              Train anywhere, progress everywhere – elite sports coaching without boundaries.
-            </h4>
-            <p className="m-0 p-0 mt-3 text-white text-center ">
-              Learn2Play's remote coaching platform brings expert instruction directly to you, eliminating geographical barriers to quality sports education.
-              Our innovative approach combines technology and expertise to deliver effective, engaging lessons that fit your schedule and learning preferences.
+      {/* COACHING CALL TO ACTION */}
+      <div className="mt-5 pt-4">
+        <div
+          className="card p-4 p-md-5 rounded-4 text-center text-white border-0 shadow-lg"
+          style={{
+            background: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)",
+          }}
+        >
+          <div className="col-lg-8 mx-auto">
+            <span className="badge bg-warning text-dark px-3 py-2 rounded-pill mb-3 fw-bold">
+              ⚡ Global Remote Sports Coaching
+            </span>
+            <h3 className="fw-bold mb-3">
+              Train Anywhere, Excel Everywhere — Elite Sports Instruction Without Boundaries
+            </h3>
+            <p className="text-white-50 mb-4">
+              Learn2Play eliminates geographical barriers to premier athletic coaching. Get certified video drill breakdowns, practice routines you can run on any local pitch or turf, and direct feedback from pro mentors.
             </p>
-            <button className=" btn text-light mt-4">start learning now</button>
+            <div className="d-flex justify-content-center gap-3">
+              <Link to="/register" className="btn btn-primary rounded-pill px-4 py-2 fw-semibold">
+                Join As Athlete Free
+              </Link>
+              <Link to="/forum" className="btn btn-outline-light rounded-pill px-4 py-2 fw-semibold">
+                Explore Community Forum
+              </Link>
+            </div>
           </div>
         </div>
       </div>
-      {!selectedSport && courseList && courseList.length > 0 && (
-        <div className="courses-section py-5 d-flex flex-column align-items-center">
-          <div className="container mt-5">
-            <div className="row m-0 p-0 justify-content-between mt-4 mb-4">
-              <h5 className="m-0 p-0 w-auto">
-                Popular Sports Courses
-              </h5>
-              <Link
-                to="/courses"
-                className="w-auto text-decoration-none fw-medium"
-                style={{ color: "#49BBBD" }}
-              >
-                see all
-              </Link>
-            </div>
-            <div className="row g-4">
-              {courseList.slice(0, 4).map((course) => (
-                <div key={course._id} className="col-12 col-md-6 col-lg-3">
-                  <CourseItems
-                    title={course.title}
-                    category={course.category}
-                    instructor={course.instructor}
-                    image={courseImgArr[Math.floor(Math.random() * courseImgArr.length)]}
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-      {!selectedSport && courseList && courseList.length > 0 && (
-        <div
-          className="pt-3 pb-5"
-          style={{ backgroundColor: "rgba(157,204,255,0.2)" }}
-        >
-          <div className="container mt-5 mb-5">
-            <div className="row m-0 p-0 justify-content-between mt-4 mb-4">
-              <h5 className="m-0 p-0 w-auto">Trending Sports Courses</h5>
-              <Link
-                to="/courses"
-                className="w-auto text-decoration-none fw-medium"
-                style={{ color: "#49BBBD" }}
-              >
-                see all
-              </Link>
-            </div>
-            <div className="row g-4">
-              {courseList.slice(4, 8).map((course) => (
-                <div key={course._id} className="col-12 col-md-6 col-lg-3">
-                  <CourseItems
-                    title={course.title}
-                    category={course.category}
-                    instructor={course.instructor}
-                    image={courseImgArr[Math.floor(Math.random() * courseImgArr.length)]}
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

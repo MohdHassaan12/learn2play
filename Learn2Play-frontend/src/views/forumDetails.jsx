@@ -87,8 +87,13 @@ const ForumDetails = () => {
       }, 1000);
       window.location.href = "/login";
     } else if (token) {
-      let jwt = decode(token);
-      setUser(jwt.payload.user);
+      try {
+        let jwt = decode(token);
+        setUser(jwt?.payload?.user);
+      } catch (e) {
+        localStorage.removeItem("token");
+        window.location.href = "/login";
+      }
     }
     handleViewedQuestion();
   }, []);
@@ -318,8 +323,8 @@ const ForumDetails = () => {
                                 style={{ color: "#00CBB8" }}
                               >
                                 {element.role === "student"
-                                  ? `${element.studentId.username}`
-                                  : `${element.teacherId.username}`}
+                                  ? `${element.studentId?.username || "Athlete"}`
+                                  : `${element.teacherId?.username || "Coach"}`}
                               </p>
                             )}{" "}
                           </div>
@@ -330,22 +335,22 @@ const ForumDetails = () => {
                             {element.role === "student" ? (
                               <img
                                 src={
-                                  element.studentId.profileImage
+                                  element.studentId?.profileImage
                                     ? `${import.meta.env.VITE_API_URL_REMOTE}/uploads/${element.studentId.profileImage}`
                                     : InstructorImg
                                 }
-                                alt="instructor image"
+                                alt="student image"
                                 className="instructorImg  rounded-circle"
                                 style={{ height: "50px", width: "50px" }}
                               />
                             ) : (
                               <img
                                 src={
-                                  element.teacherId.profileImage
-                                    ? `${import.meta.env.VITE_API_URL_REMOTE}/uploads/${element.studentId.profileImage}`
+                                  element.teacherId?.profileImage
+                                    ? `${import.meta.env.VITE_API_URL_REMOTE}/uploads/${element.teacherId.profileImage}`
                                     : InstructorImg
                                 }
-                                alt="instructor image"
+                                alt="coach image"
                                 className="instructorImg  rounded-circle"
                                 style={{ height: "50px", width: "50px" }}
                               />

@@ -61,8 +61,12 @@ const registerUser = async (req, res) => {
       });
     }
 
-     // Send a congratulatory email to the user
-     SendEmail(email,newUser.username);
+     // Send a congratulatory email safely
+     try {
+       SendEmail(email, newUser.username).catch(err => console.warn("Email notice could not be delivered:", err.message));
+     } catch (e) {
+       console.warn("Email service error:", e.message);
+     }
     return res.status(httpStatusCode.CREATED).json({
       success: true,
       message: "User registered successfully!",

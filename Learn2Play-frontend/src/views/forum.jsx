@@ -103,8 +103,9 @@ const Forum = () => {
                   <select
                     className="form-select"
                     aria-label="Default select example"
+                    defaultValue="choose the category"
                   >
-                    <option selected>choose the category</option>
+                    <option>choose the category</option>
                     <option value="1">Trending</option>
                     <option value="2">Two</option>
                     <option value="3">Three</option>

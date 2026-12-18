@@ -37,14 +37,23 @@ const Navbar = () => {
   });
 
   useEffect(() => {
-
     const token = localStorage.getItem("token");
     if (token) {
-      setIsUser(true);
-      let jwt = decode(token);
-      setUserDetails(jwt.payload.user);
-      setProfileLink(`/${jwt.payload.user.role}`);
-
+      try {
+        let jwt = decode(token);
+        if (jwt?.payload?.user) {
+          setIsUser(true);
+          setUserDetails(jwt.payload.user);
+          setProfileLink(`/${jwt.payload.user.role || 'student'}`);
+        } else {
+          setIsUser(false);
+          localStorage.removeItem("token");
+        }
+      } catch (err) {
+        console.error("Invalid token in navbar:", err);
+        setIsUser(false);
+        localStorage.removeItem("token");
+      }
     } else {
       setIsUser(false);
     }
@@ -121,8 +130,24 @@ const Navbar = () => {
                   >
                     {userDetails.username}
                   </p>
+                  <span className="badge bg-warning bg-opacity-25 text-warning small ms-1">
+                    {userDetails.role === "teacher" ? "Coach" : "Athlete"}
+                  </span>
                 </div>
               </Link>
+              <button
+                className="btn btn-outline-danger btn-sm rounded-pill ms-2 px-2 py-1"
+                title="Log Out"
+                onClick={(e) => {
+                  e.preventDefault();
+                  localStorage.removeItem("token");
+                  setIsUser(false);
+                  setUserDetails(null);
+                  navigate("/login");
+                }}
+              >
+                <i className="bi bi-box-arrow-right"></i>
+              </button>
             </div>
           ) : (
             <div className="d-flex justify-content-end gap-3 ms-3">
