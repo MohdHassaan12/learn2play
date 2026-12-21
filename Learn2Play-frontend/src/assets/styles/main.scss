@@ -734,3 +734,193 @@
         }
     }
 }
+
+
+/* ==========================================================================
+   Learn2Play Modern Sports & Athletic Performance Styling
+   ========================================================================== */
+
+:root {
+  --l2p-navy: #0f172a;
+  --l2p-navy-light: #1e293b;
+  --l2p-teal: #0d9488;
+  --l2p-teal-light: #14b8a6;
+  --l2p-mint: #10b981;
+  --l2p-cyan: #06b6d4;
+  --l2p-amber: #f59e0b;
+  --l2p-orange: #f97316;
+  --l2p-card-bg: #ffffff;
+  --l2p-border: #e2e8f0;
+}
+
+/* Athletic Buttons */
+.btn-athletic-primary {
+  background: linear-gradient(135deg, #0d9488 0%, #06b6d4 100%) !important;
+  color: #ffffff !important;
+  font-weight: 600;
+  border: none !important;
+  padding: 0.65rem 1.6rem;
+  border-radius: 9999px;
+  box-shadow: 0 4px 14px rgba(13, 148, 136, 0.35);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-decoration: none;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(13, 148, 136, 0.45);
+    color: #ffffff !important;
+  }
+}
+
+.btn-athletic-accent {
+  background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%) !important;
+  color: #ffffff !important;
+  font-weight: 600;
+  border: none !important;
+  padding: 0.65rem 1.6rem;
+  border-radius: 9999px;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-decoration: none;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.45);
+    color: #ffffff !important;
+  }
+}
+
+.btn-athletic-outline {
+  background: transparent !important;
+  color: #0f172a !important;
+  font-weight: 600;
+  border: 2px solid #cbd5e1 !important;
+  padding: 0.6rem 1.5rem;
+  border-radius: 9999px;
+  transition: all 0.25s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  &:hover {
+    border-color: #0d9488 !important;
+    color: #0d9488 !important;
+    background: rgba(13, 148, 136, 0.05) !important;
+  }
+}
+
+/* Stat Box Component */
+.stat-box {
+  background: #ffffff;
+  border-radius: 1rem;
+  padding: 1.25rem 1.5rem;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+  border: 1px solid #f1f5f9;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.1);
+  }
+}
+
+/* Pulse Live Dot */
+.pulse-live {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  animation: pulse-green 1.8s infinite cubic-bezier(0.66, 0, 0, 1);
+  margin-right: 6px;
+}
+
+@keyframes pulse-green {
+  to {
+    box-shadow: 0 0 0 10px rgba(16, 185, 129, 0);
+  }
+}
+
+/* Sport Course Card */
+.sport-course-card {
+  background: #ffffff;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  &:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+    border-color: #cbd5e1;
+  }
+}
+
+/* Sport Category Filter Pills */
+.sport-filter-pill {
+  padding: 0.5rem 1.25rem;
+  border-radius: 9999px;
+  font-weight: 500;
+  font-size: 0.925rem;
+  color: #475569;
+  background: #f1f5f9;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  &:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+
+  &.active {
+    background: #0f172a;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+  }
+}
+
+/* Coach Showcase Card */
+.coach-card {
+  background: #ffffff;
+  border-radius: 1.25rem;
+  border: 1px solid #f1f5f9;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+  overflow: hidden;
+
+  &:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.08);
+  }
+}
+
+/* Interactive Drill Badge */
+.badge-drill {
+  background: rgba(13, 148, 136, 0.12);
+  color: #0f766e;
+  font-weight: 600;
+  padding: 0.35rem 0.8rem;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}

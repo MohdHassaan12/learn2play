@@ -51,33 +51,53 @@ cd learn2play
 ```
 
 ### 2. Backend Setup
-Navigate to the backend environment and install dependencies:
 ```bash
 cd Learn2Play-backend
 npm install
+cp .env.example .env      # then edit MONGO_URL and JWT_SECRET
+npm run seed              # loads sports, courses, demo accounts and sample progress
+npm start
 ```
-Provide the necessary Environment Variables. Create a `.env` file in the `Learn2Play-backend` directory:
-```env
-PORT=5000
-MONGO_URL=your_mongodb_connection_string
-# Add credentials for Stripe, Twilio, NodeMailer, JWT_SECRET, etc.
-```
-Kickstart the backend server:
-```bash
-npm run start
-```
+The API runs on `http://localhost:8000`. Without SMTP settings, emails (including
+password-reset codes) are printed to the server console.
+
+Demo accounts created by the seed (password `password123` for all):
+
+| Role | Email |
+|------|-------|
+| Athlete | student@learn2play.com |
+| Mentor | coach.alex@learn2play.com |
+| Mentor | coach.rahul@learn2play.com |
+| Admin | admin@learn2play.com |
 
 ### 3. Frontend Setup
-Open a new terminal window, navigate to the frontend directory, and install dependencies:
 ```bash
 cd Learn2Play-frontend
 npm install
-```
-Configure environment variables based on `.env.sample`.
-Launch the Vite development server:
-```bash
+cp .env.sample .env       # VITE_API_URL_REMOTE defaults to http://localhost:8000
 npm run dev
 ```
+Open `http://localhost:5173`.
+
+## 🤖 AI features (Learn2Play-ai)
+| Feature | How it works |
+|--------|-----------|
+| **AI video analysis** | An athlete uploads a practice clip. Computer vision (MediaPipe BlazePose, 33 body landmarks) finds the kick phases and measures joint angles. The athlete gets a technique score, metric-by-metric tips with drills, annotated key frames and joint-angle charts. Mentors can review the analysis and comment. Football shots and passes are supported now; cricket and tennis are next. |
+| **AI coach** | A chat coach powered by Claude. It is grounded in the athlete's own courses, progress, practice log and video analyses, and in course content found by retrieval. It answers technique questions and writes training plans. |
+| **Smart recommendations** | A hybrid recommender (content similarity + co-enrolment + ratings) that gives a reason for each suggestion, plus drills chosen from the athlete's weakest metrics. |
+
+How to run the service, the tests and the research write-up: [Learn2Play-ai/README.md](Learn2Play-ai/README.md) and [research notes](Learn2Play-ai/research/README.md).
+
+**Quick start with Docker:** `docker compose up --build`, then `docker compose exec backend node seedData.js` once, then run the frontend with `npm run dev`.
+
+## 🧩 Modules (as in the project report)
+| Module | What works |
+|--------|-----------|
+| Authentication | Register and log in as player or mentor, hashed passwords, JWT, forgot password with an emailed 6-digit code |
+| Admin | Live platform analytics, approve or suspend players and mentors, course list |
+| Mentor | Create courses, see each athlete's progress, send feedback with a rating, review athletes' AI-analysed videos |
+| Player | Enroll, wishlist, reviews, forum Q&A, mark lessons complete, log practice sessions with a weekly chart, AI video analysis, AI coach |
+| Sports | Sports stored in the database (indoor or outdoor) with rules, key skills, a professional roadmap, courses and mentors |
 
 ## 🎯 Project Achievements
 - Architected an immersive sports tracking platform providing personalized learning paths for athletes via online coaching.

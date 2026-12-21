@@ -51,7 +51,7 @@ const AdminDashboardSidebar = () => {
           }`}
         >
           <i className="bi bi-person-fill w-auto fs-5"></i>
-          <p className="m-0 p-0 w-auto fs-6">Student</p>
+          <p className="m-0 p-0 w-auto fs-6">Players</p>
         </div>
       </Link>
       <Link className="text-decoration-none " to="/admin/teacher-list">
@@ -61,7 +61,7 @@ const AdminDashboardSidebar = () => {
           }`}
         >
           <i className="bi bi-person-fill w-auto fs-5"></i>
-          <p className="m-0 p-0 w-auto fs-6">Teacher</p>
+          <p className="m-0 p-0 w-auto fs-6">Mentors</p>
         </div>
       </Link>
 

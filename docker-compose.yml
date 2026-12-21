@@ -1,0 +1,31 @@
+# One-command local stack: MongoDB + AI service + backend API.
+# Run the frontend separately: cd Learn2Play-frontend && npm run dev
+services:
+  mongo:
+    image: mongo:7
+    ports: ["27017:27017"]
+    volumes: [mongo-data:/data/db]
+  ai:
+    build: ./Learn2Play-ai
+    environment:
+      MONGO_URL: mongodb://mongo:27017/Learn2Play
+      AI_INTERNAL_KEY: ${AI_INTERNAL_KEY:-local-dev-key}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    ports: ["8001:8001"]
+    depends_on: [mongo]
+  backend:
+    image: node:20
+    working_dir: /app
+    # First run only: docker compose exec backend node seedData.js  (it wipes and reloads demo data)
+    command: sh -c "npm ci && node index.js"
+    volumes: [./Learn2Play-backend:/app]
+    environment:
+      PORT: 8000
+      MONGO_URL: mongodb://mongo:27017/Learn2Play
+      JWT_SECRET: ${JWT_SECRET:-local-dev-secret-change-me}
+      AI_SERVICE_URL: http://ai:8001
+      AI_INTERNAL_KEY: ${AI_INTERNAL_KEY:-local-dev-key}
+    ports: ["8000:8000"]
+    depends_on: [mongo, ai]
+volumes:
+  mongo-data:

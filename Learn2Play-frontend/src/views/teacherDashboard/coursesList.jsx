@@ -1,3 +1,4 @@
+import { API_URL } from "../../config";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import noData from "../../assets/images/noDataSvg.svg";
@@ -25,7 +26,7 @@ const CoursesList = () => {
   const handlePublishCourse = async () => {
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL_REMOTE}/view-course-teacher-publish`,
+        `${API_URL}/view-course-teacher-publish`,
         {
           headers: {
             Authorization: localStorage.getItem("token"),

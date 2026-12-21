@@ -1,3 +1,4 @@
+import { API_URL } from "../../config";
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import axios from "axios";
@@ -16,7 +17,7 @@ const Reviews = () => {
   const handleViewReviewList = async () => {
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL_REMOTE}/view-Review-list-studentId`,
+        `${API_URL}/view-Review-list-studentId`,
         {
           headers: {
             Authorization: localStorage.getItem("token"),
@@ -38,7 +39,7 @@ const Reviews = () => {
     try {
       const reviewText = reviewDetails.reviewText;
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL_REMOTE}/edit-review-studentId`,
+        `${API_URL}/edit-review-studentId`,
         { reviewId, reviewText, rating },
         {
           headers: {
@@ -67,7 +68,7 @@ const Reviews = () => {
   const handleDeleteReview = async (reviewId) => {
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL_REMOTE}/delete-review-studentId`,
+        `${API_URL}/delete-review-studentId`,
         { reviewId },
         {
           headers: {
