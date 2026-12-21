@@ -5,6 +5,7 @@ import AccountDetails from "./accountDetails";
 import TeacherDashboardSidebar from "../../components/teacherDashboardSidebar";
 import AddCourse from "./addCourse";
 import AthleteProgress from "./athleteProgress";
+import AthleteVideos from "./athleteVideos";
 
 const TeacherDashboard = () => {
   return (
@@ -20,6 +21,7 @@ const TeacherDashboard = () => {
               <Route path="/accountDetails" element={<AccountDetails />} />
               <Route path="/add-course" element={<AddCourse />} />
               <Route path="/athlete-progress" element={<AthleteProgress />} />
+              <Route path="/athlete-videos" element={<AthleteVideos />} />
             </Routes>
           </div>
         </div>

@@ -21,6 +21,8 @@ const {
   DeletePracticeLog,
 } = require("../controller/progressController");
 const { ListAccounts, SetAccountStatus, PlatformStats } = require("../controller/adminManageController");
+const videoUpload = require("../middleware/videoUpload");
+const AI = require("../controller/aiController");
 const {
   ViewTeacherDetails,
   UpdateTeacherDetails,
@@ -160,5 +162,20 @@ Router.post("/teacher/feedback", verifyToken, requireRole("teacher"), GiveFeedba
 Router.get("/admin/stats", verifyToken, requireRole("admin"), PlatformStats);
 Router.get("/admin/accounts", verifyToken, requireRole("admin"), ListAccounts);
 Router.patch("/admin/accounts/:kind/:id", verifyToken, requireRole("admin"), SetAccountStatus);
+
+//AI: video technique analysis, coach, recommendations
+const uploadVideo = (req, res, next) =>
+  videoUpload.single("video")(req, res, (err) =>
+    err ? res.status(400).json({ success: false, message: err.code === "LIMIT_FILE_SIZE" ? "Video is too large" : err.message }) : next()
+  );
+Router.get("/ai/health", AI.AiHealth);
+Router.post("/ai/analyses", verifyToken, requireRole("student"), uploadVideo, AI.CreateAnalysis);
+Router.get("/ai/analyses", verifyToken, requireRole("student"), AI.ListMyAnalyses);
+Router.get("/ai/analyses/:id", verifyToken, AI.GetAnalysis);
+Router.delete("/ai/analyses/:id", verifyToken, requireRole("student"), AI.DeleteAnalysis);
+Router.post("/ai/analyses/:id/comments", verifyToken, requireRole("teacher"), AI.CommentOnAnalysis);
+Router.get("/teacher/analyses", verifyToken, requireRole("teacher"), AI.MentorAnalyses);
+Router.post("/ai/coach", verifyToken, requireRole("student"), AI.CoachChat);
+Router.get("/ai/recommendations", verifyToken, requireRole("student"), AI.Recommendations);
 
 module.exports = Router;
