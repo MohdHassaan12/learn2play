@@ -30,8 +30,8 @@ const Footer = () => {
             <h5 className="text-light mb-4">Quick Links</h5>
             <ul className="list-unstyled footer-links">
               <li className="mb-2">
-                <Link to="/about" className="text-light text-decoration-none">
-                  <i className="bi bi-chevron-right me-2"></i>About
+                <Link to="/aboutUs" className="text-light text-decoration-none">
+                  <i className="bi bi-chevron-right me-2"></i>About Us
                 </Link>
               </li>
               <li className="mb-2">
@@ -40,13 +40,13 @@ const Footer = () => {
                 </Link>
               </li>
               <li className="mb-2">
-                <Link to="/sports" className="text-light text-decoration-none">
-                  <i className="bi bi-chevron-right me-2"></i>Sports
+                <Link to="/courses?type=sports" className="text-light text-decoration-none">
+                  <i className="bi bi-chevron-right me-2"></i>Sports Academies
                 </Link>
               </li>
               <li className="mb-2">
                 <Link to="/login" className="text-light text-decoration-none">
-                  <i className="bi bi-chevron-right me-2"></i>Login
+                  <i className="bi bi-chevron-right me-2"></i>Athlete Login
                 </Link>
               </li>
             </ul>
@@ -84,8 +84,8 @@ const Footer = () => {
             <h5 className="text-light mb-4">Support</h5>
             <ul className="list-unstyled footer-links">
               <li className="mb-2">
-                <Link to="#" className="text-light text-decoration-none">
-                  <i className="bi bi-chevron-right me-2"></i>Forums
+                <Link to="/forum" className="text-light text-decoration-none">
+                  <i className="bi bi-chevron-right me-2"></i>Community Forum
                 </Link>
               </li>
               <li className="mb-2">
@@ -99,8 +99,8 @@ const Footer = () => {
                 </Link>
               </li>
               <li className="mb-2">
-                <Link to="#" className="text-light text-decoration-none">
-                  <i className="bi bi-chevron-right me-2"></i>Community
+                <Link to="/forum" className="text-light text-decoration-none">
+                  <i className="bi bi-chevron-right me-2"></i>Athlete Q&A
                 </Link>
               </li>
             </ul>

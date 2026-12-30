@@ -1,3 +1,4 @@
+import { API_URL } from "../../config";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
@@ -24,7 +25,7 @@ const QuestionAnswer = () => {
   const handleViewForumQuestionList = async () => {
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL_REMOTE}/view-Forum-QuestionList-studentId`,
+        `${API_URL}/view-Forum-QuestionList-studentId`,
         {
           headers: {
             Authorization: localStorage.getItem("token"),
@@ -43,7 +44,7 @@ const QuestionAnswer = () => {
   const handleDeleteQuestion = async (forumId) => {
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL_REMOTE}/delete-question`,
+        `${API_URL}/delete-question`,
         { forumId },
         {
           headers: {
@@ -67,7 +68,7 @@ const QuestionAnswer = () => {
   const handleUpdateQuestion = async (forumId) => {
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL_REMOTE}/update-question`,
+        `${API_URL}/update-question`,
         { questionDetails, forumId },
         {
           headers: {
@@ -100,7 +101,7 @@ const QuestionAnswer = () => {
   const handleViewAnswer = async (forumId) => {
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL_REMOTE}/view-answerList-studentId`,
+        `${API_URL}/view-answerList-studentId`,
         { forumId },
         {
           headers: {
@@ -119,7 +120,7 @@ const QuestionAnswer = () => {
   const handleUpdateAnswer = async (forumId,answerId) => {
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL_REMOTE}/update-answer-studentId`,
+        `${API_URL}/update-answer-studentId`,
         { answerText, forumId,answerId },
         {
           headers: {
@@ -150,7 +151,7 @@ const QuestionAnswer = () => {
   };
   const handleDeleteAnswer = async (forumId,answerId) => {
     try {
-      const response=await axios.post(`${import.meta.env.VITE_API_URL_REMOTE}/delete-answer-studentId`,{forumId,answerId},{
+      const response=await axios.post(`${API_URL}/delete-answer-studentId`,{forumId,answerId},{
         headers:{
           Authorization:localStorage.getItem('token')
         }
@@ -580,7 +581,7 @@ const QuestionAnswer = () => {
                         <img
                           src={
                             item.QuestionUser.profileImage
-                              ? `${import.meta.env.VITE_API_URL_REMOTE}/uploads/${item.QuestionUser.profileImage}`
+                              ? `${API_URL}/uploads/${item.QuestionUser.profileImage}`
                               : InstructorImg
                           }
                           alt="instructor image"

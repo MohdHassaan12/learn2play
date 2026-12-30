@@ -1,0 +1,52 @@
+{
+  "30fps": {
+    "backswing_knee_flexion": {
+      "MAE": 2.47,
+      "bias": -2.47,
+      "p95_abs": 4.45
+    },
+    "support_knee_flexion": {
+      "MAE": 0.02,
+      "bias": -0.0,
+      "p95_abs": 0.05
+    },
+    "trunk_lean_back": {
+      "MAE": 0.02,
+      "bias": -0.0,
+      "p95_abs": 0.05
+    },
+    "arm_abduction": {
+      "MAE": 1.21,
+      "bias": 1.18,
+      "p95_abs": 5.09
+    },
+    "contact_time_MAE_s": 0.016,
+    "kicking_foot_accuracy": 1.0,
+    "n": 200
+  },
+  "60fps": {
+    "backswing_knee_flexion": {
+      "MAE": 0.7,
+      "bias": -0.7,
+      "p95_abs": 1.19
+    },
+    "support_knee_flexion": {
+      "MAE": 0.03,
+      "bias": 0.0,
+      "p95_abs": 0.05
+    },
+    "trunk_lean_back": {
+      "MAE": 0.02,
+      "bias": 0.0,
+      "p95_abs": 0.05
+    },
+    "arm_abduction": {
+      "MAE": 1.18,
+      "bias": 1.15,
+      "p95_abs": 5.39
+    },
+    "contact_time_MAE_s": 0.012,
+    "kicking_foot_accuracy": 1.0,
+    "n": 200
+  }
+}

@@ -1,55 +1,63 @@
-const jwt = require('jsonwebtoken');
+const jwt = require("jsonwebtoken");
 require("dotenv").config();
-// const secretKey = 'Rahman@1234';
-const httpStatusCode = require('../constant/httpStatusCode');
+const httpStatusCode = require("../constant/httpStatusCode");
 
+// Only the fields the API needs go in the token, never the password hash.
 async function getToken(user) {
-    const token = await jwt.sign({ user }, process.env.JWT_SECRET, { expiresIn: '1d' });
-    return token;
+  const payload = {
+    _id: user._id,
+    role: user.role,
+    email: user.email,
+    username: user.username,
+    profileImage: user.profileImage,
+  };
+  return jwt.sign({ user: payload }, process.env.JWT_SECRET, { expiresIn: "1d" });
 }
 
-async function verifyToken(req, res, next) {
-    const token = req.body.headers.Authorization;
-    if (!token) {
-        return res.status(httpStatusCode.UNAUTHORIZED).json({ success: false, message: 'Unauthorized: Token not provided' });
-    }
-
-    try {
-        // Split the authorization header by space and directly use the token
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        req.user = decoded.user;
-        console.log(req.user)
-        // console.log("token:", token);
-        // console.log("secreate key:",process.env.JWT_SECRET)
-        next();
-    } catch (error) {
-        console.error('Error verifying token:', error);
-        return res.status(httpStatusCode.UNAUTHORIZED).json({ success: false, message: 'Unauthorized: Invalid token' });
-    }
+// The frontend sends the token either as an Authorization header
+// ("<token>" or "Bearer <token>") or, in older calls, inside body.headers.
+function extractToken(req) {
+  const raw =
+    req.headers.authorization ||
+    (req.body && req.body.headers && req.body.headers.Authorization);
+  if (!raw || raw === "null" || raw === "undefined") return null;
+  return raw.startsWith("Bearer ") ? raw.slice(7) : raw;
 }
-async function verifyTokenNew(req, res, next) {
-    const token = req.headers.authorization;
-    console.log(token)
-    if (!token) {
-        return res.status(httpStatusCode.UNAUTHORIZED).json({ success: false, message: 'Unauthorized: Token not provided' });
-    }
 
-    try {
-        // Split the authorization header by space and directly use the token
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        req.user = decoded.user;
-        console.log(req.user)
-        // console.log("token:", token);
-        // console.log("secreate key:",process.env.JWT_SECRET)
-        next();
-    } catch (error) {
-        console.error('Error verifying token:', error);
-        return res.status(httpStatusCode.UNAUTHORIZED).json({ success: false, message: 'Unauthorized: Invalid token' });
+function verifyToken(req, res, next) {
+  const token = extractToken(req);
+  if (!token) {
+    return res
+      .status(httpStatusCode.UNAUTHORIZED)
+      .json({ success: false, message: "Unauthorized: Token not provided" });
+  }
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    req.user = decoded.user;
+    next();
+  } catch (error) {
+    return res
+      .status(httpStatusCode.UNAUTHORIZED)
+      .json({ success: false, message: "Unauthorized: Invalid or expired token" });
+  }
+}
+
+// Usage: Router.get("/admin/x", verifyToken, requireRole("admin"), handler)
+function requireRole(...roles) {
+  return (req, res, next) => {
+    if (!req.user || !roles.includes(req.user.role)) {
+      return res
+        .status(httpStatusCode.FORBIDDEN || 403)
+        .json({ success: false, message: "You do not have access to this resource" });
     }
+    next();
+  };
 }
 
 module.exports = {
-    getToken,
-    verifyToken,
-    verifyTokenNew
-}
+  getToken,
+  verifyToken,
+  verifyTokenNew: verifyToken, // kept for existing routes
+  requireRole,
+  extractToken,
+};

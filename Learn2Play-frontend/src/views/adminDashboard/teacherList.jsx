@@ -1,8 +1,5 @@
-const TeacherList=()=>{
-    return (
-        <>
-            <h1>Teacher List</h1>
-        </>
-    )
-};
+import AccountsList from "./accountsList";
+
+const TeacherList = () => <AccountsList kind="mentor" />;
+
 export default TeacherList;

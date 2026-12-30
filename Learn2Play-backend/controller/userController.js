@@ -17,7 +17,18 @@ const registerUser = async (req, res) => {
       });
     }
 
-    const { firstname, lastname, email, password, phone, role } = req.body;
+    const { firstname, lastname, password, phone, role } = req.body;
+    const email = String(req.body.email || "").trim().toLowerCase();
+    if (!firstname || !email || !password || String(password).length < 8) {
+      return res.status(httpStatusCode.BAD_REQUEST).json({
+        success: false,
+        message: "Name, email and a password of at least 8 characters are required.",
+      });
+    }
+    // Admin approval rules (see README): mentors wait for approval by default,
+    // players only when REQUIRE_PLAYER_APPROVAL=true.
+    const playerStatus = process.env.REQUIRE_PLAYER_APPROVAL === "true" ? "pending" : "approved";
+    const mentorStatus = process.env.REQUIRE_MENTOR_APPROVAL === "false" ? "approved" : "pending";
 
     // Check if user already exists
     const existingUser = await UserModel.findOne({ email });
@@ -43,6 +54,7 @@ const registerUser = async (req, res) => {
         password: hashedPassword,
         phone,
         role: "student",
+        status: playerStatus,
       });
     } else if (role === "teacher") {
       newUser = await TeacherModel.create({
@@ -53,6 +65,7 @@ const registerUser = async (req, res) => {
         password: hashedPassword,
         phone,
         role: "teacher",
+        status: mentorStatus,
       });
     } else {
       return res.status(httpStatusCode.BAD_REQUEST).json({
@@ -61,11 +74,18 @@ const registerUser = async (req, res) => {
       });
     }
 
-     // Send a congratulatory email to the user
-     SendEmail(email,newUser.username);
+     // Send a congratulatory email safely
+     try {
+       SendEmail(email, newUser.username).catch(err => console.warn("Email notice could not be delivered:", err.message));
+     } catch (e) {
+       console.warn("Email service error:", e.message);
+     }
     return res.status(httpStatusCode.CREATED).json({
       success: true,
-      message: "User registered successfully!",
+      message:
+        newUser.status === "pending"
+          ? "Registered! An admin will approve your account shortly."
+          : "User registered successfully!",
       data: newUser,
     });
   } catch (error) {
@@ -88,7 +108,8 @@ const loginUser = async (req, res) => {
       });
     }
 
-    const { email, password, phone } = req.body;
+    const { password } = req.body;
+    const email = String(req.body.email || "").trim().toLowerCase();
 
     // Check if user exists in any of the relevant collections
     let user = await UserModel.findOne({ email });
@@ -115,7 +136,18 @@ const loginUser = async (req, res) => {
       });
     }
 
-    // SendEmail(email,user.username);
+    if (user.status === "pending") {
+      return res.status(httpStatusCode.FORBIDDEN).json({
+        success: false,
+        message: "Your account is waiting for admin approval.",
+      });
+    }
+    if (user.status === "suspended") {
+      return res.status(httpStatusCode.FORBIDDEN).json({
+        success: false,
+        message: "Your account has been suspended. Contact support.",
+      });
+    }
     const token = await getToken(user);
 
     return res.status(httpStatusCode.OK).json({
@@ -214,7 +246,7 @@ const UpdateStudentDetails = async (req, res) => {
       personalWebsite,
       githubProfile,
     } = req.body;
-    const profileImage=req.file.filename;
+    const profileImage = req.file ? req.file.filename : undefined;
 
     const updatedUser = await UserModel.findByIdAndUpdate(
       req.user._id,

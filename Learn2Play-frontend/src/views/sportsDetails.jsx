@@ -1,5 +1,6 @@
-import React from "react";
-import { useLocation } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import api from "../api";
+import { useLocation, useParams, Link } from "react-router-dom";
 import "../styles/sports-details.css";
 
 const sportsData = {
@@ -346,13 +347,202 @@ const sportsData = {
         ]
       }
     ]
+  },
+  swimming: {
+    features: [
+      {
+        title: 'Hydrodynamic Body Alignment',
+        icon: 'bi-water',
+        description: 'Minimize water drag with head-spine alignment and continuous balance'
+      },
+      {
+        title: 'Early Vertical Forearm (EVF)',
+        icon: 'bi-arrow-down-up',
+        description: 'Maximize catch propulsion with high elbow entry and leverage'
+      },
+      {
+        title: 'Bilateral Breathing',
+        icon: 'bi-wind',
+        description: 'Establish rhythmic oxygen exchange without interrupting stroke momentum'
+      },
+      {
+        title: 'Kick Rhythms & Propulsion',
+        icon: 'bi-lightning',
+        description: 'Coordinate 2-beat and 6-beat kicks for speed and metabolic endurance'
+      },
+      {
+        title: 'Flip Turns & Streamlines',
+        icon: 'bi-arrow-repeat',
+        description: 'Master fast underwater wall push-offs and tight streamline breakouts'
+      },
+      {
+        title: 'Stroke Versatility',
+        icon: 'bi-tsunami',
+        description: 'Drills for Freestyle, Backstroke, Breaststroke, and Butterfly'
+      }
+    ],
+    levels: [
+      {
+        title: 'Beginner',
+        subtitle: 'Water Comfort & Floating',
+        icon: 'bi-1-circle-fill',
+        description: 'Build confidence in the water, develop balanced buoyancy, and master freestyle kick basics.'
+      },
+      {
+        title: 'Intermediate',
+        subtitle: 'Strokes & Aerobic Base',
+        icon: 'bi-2-circle-fill',
+        description: 'Refine catch phases across strokes and build continuous lap endurance with interval sets.'
+      },
+      {
+        title: 'Advanced',
+        subtitle: 'Competitive Race Pace',
+        icon: 'bi-3-circle-fill',
+        description: 'Fine-tune stroke rate, flip turn velocity, dive starts, and race pacing strategy.'
+      }
+    ],
+    curriculum: [
+      {
+        week: '1-4',
+        title: 'Streamline & Freestyle Basics',
+        topics: [
+          'Streamline posture and wall push-offs',
+          'Flutter kick cadence and ankle flexibility',
+          'Bilateral breathing rotation',
+          'Core stability in the water'
+        ]
+      },
+      {
+        week: '5-8',
+        title: 'EVF Catch & Backstroke / Breaststroke',
+        topics: [
+          'High elbow catch and pull mechanics',
+          'Backstroke body roll and continuous arm cycle',
+          'Breaststroke timing (pull-breathe-kick-glide)',
+          'Aerobic pyramid sets'
+        ]
+      },
+      {
+        week: '9-12',
+        title: 'Butterfly & Race Efficiency',
+        topics: [
+          'Butterfly undulation and double kick timing',
+          'Flip turns and underwater dolphin kicks',
+          'Pacing strategies for 100m, 200m, and 400m',
+          'Dryland shoulder mobility and core routines'
+        ]
+      }
+    ]
+  },
+  tabletennis: {
+    features: [
+      {
+        title: 'Topspin Brush Contact',
+        icon: 'bi-record-circle',
+        description: 'Master explosive forehand and backhand loop mechanics against heavy backspin'
+      },
+      {
+        title: 'Service Variations & Disguise',
+        icon: 'bi-bullseye',
+        description: 'Learn pendulum, reverse pendulum, and tomahawk serves with deceptive spin'
+      },
+      {
+        title: 'Footwork & Table Positioning',
+        icon: 'bi-arrows-move',
+        description: 'Two-step lateral footwork and crossover recovery around the table'
+      },
+      {
+        title: 'Third-Ball Attack Strategy',
+        icon: 'bi-lightning-charge',
+        description: 'Anticipate opponent returns off your serve to seize immediate offensive initiative'
+      },
+      {
+        title: 'Reflex Blocking & Counter-Looping',
+        icon: 'bi-shield-check',
+        description: 'Absorb high-velocity smashes and redirect pace with precision paddle angles'
+      },
+      {
+        title: 'Spin Reading & Match Tactics',
+        icon: 'bi-eye',
+        description: 'Detect subtle wrist snaps to read opponent spin before the ball hits the table'
+      }
+    ],
+    levels: [
+      {
+        title: 'Beginner',
+        subtitle: 'Grip & Table Fundamentals',
+        icon: 'bi-1-circle-fill',
+        description: 'Learn shakehand and penhold grips, ready stance, forehand drive, and backhand push basics.'
+      },
+      {
+        title: 'Intermediate',
+        subtitle: 'Spin Loops & Serving',
+        icon: 'bi-2-circle-fill',
+        description: 'Develop topspin looping against push balls and integrate multi-spin serves into rallies.'
+      },
+      {
+        title: 'Advanced',
+        subtitle: 'Tournament Match Play',
+        icon: 'bi-3-circle-fill',
+        description: 'High-speed counter-looping away from the table, chiquita backhand flicks, and clutch points.'
+      }
+    ],
+    curriculum: [
+      {
+        week: '1-4',
+        title: 'Foundations & Drives',
+        topics: [
+          'Shakehand grip and neutral athletic ready position',
+          'Forehand drive swing arc and weight transfer',
+          'Backhand drive and push control',
+          'Basic side-to-side footwork steps'
+        ]
+      },
+      {
+        week: '5-8',
+        title: 'Topspin Loop & Spin Mechanics',
+        topics: [
+          'Forehand topspin loop against backspin push',
+          'Backhand loop and table flick (Chiquita)',
+          'Pendulum serve variations: sidespin, topspin, backspin',
+          'Multi-ball drills for shot consistency'
+        ]
+      },
+      {
+        week: '9-12',
+        title: 'Third-Ball Attacks & Match Mastery',
+        topics: [
+          'Third-ball attack routines off short serves',
+          'Active blocking against fast topspin loops',
+          'Mid-distance counter-looping rallies',
+          'Clutch point psychology and tactical game plans'
+        ]
+      }
+    ]
   }
 };
+// Alias "table tennis"
+sportsData["table tennis"] = sportsData.tabletennis;
 
 const SportsDetails = () => {
   const location = useLocation();
-  const { heading, subheading, sport } = location.state || {};
-  const sportData = sport ? sportsData[sport.toLowerCase()] : null;
+  const params = useParams();
+
+  const rawSport = (location.state?.sport || params.sport || "football").toLowerCase().replace(/\s+/g, "");
+  const sportKey = sportsData[rawSport] ? rawSport : "football";
+  const sportData = sportsData[sportKey];
+
+  const activeSportName = location.state?.sport || (sportKey === "tabletennis" ? "Table Tennis" : sportKey.charAt(0).toUpperCase() + sportKey.slice(1));
+  const heading = location.state?.heading || `Master ${activeSportName}`;
+  const subheading = location.state?.subheading || `Comprehensive training programs designed by elite international ${activeSportName} coaches.`;
+
+  // Live data from the Sports collection: rules, key skills, roadmap, courses and mentors.
+  const slug = sportKey === "tabletennis" ? "table-tennis" : sportKey;
+  const [dbSport, setDbSport] = useState(null);
+  useEffect(() => {
+    setDbSport(null);
+    api.get(`/sports/${slug}`).then((r) => setDbSport(r.data.data)).catch(() => setDbSport(null));
+  }, [slug]);
 
   if (!sportData) {
     return (
@@ -370,7 +560,7 @@ const SportsDetails = () => {
         <div className="sports-details-container">
           <h1>{heading}</h1>
           <p>{subheading}</p>
-          <p className="mt-4 h5 text-light">Master {sport} from anywhere with interactive online training</p>
+          <p className="mt-4 h5 text-light">Master {activeSportName} from anywhere with interactive online training</p>
         </div>
       </div>
 
@@ -444,11 +634,74 @@ const SportsDetails = () => {
           </div>
         </div>
 
+        {dbSport && (
+          <>
+            <div className="content-section">
+              <h2 className="section-title">
+                <i className="bi bi-signpost-split"></i>
+                Professional Roadmap
+                <span className={`badge ms-3 fs-6 ${dbSport.type === "indoor" ? "bg-info" : "bg-success"}`}>{dbSport.type}</span>
+              </h2>
+              <div className="feature-grid">
+                {dbSport.roadmap.map((r, i) => (
+                  <div key={i} className="level-card">
+                    <div className="level-header">
+                      <div className="level-icon"><i className={`bi bi-${i + 1}-circle-fill`}></i></div>
+                      <div className="level-title">
+                        <h4>{r.stage}</h4>
+                        <p>{r.level} · about {r.typicalDurationWeeks} weeks</p>
+                      </div>
+                    </div>
+                    <ul className="level-content mb-0">
+                      {r.goals.map((g, j) => <li key={j}>{g}</li>)}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="content-section">
+              <h2 className="section-title"><i className="bi bi-list-check"></i>Key Skills and Rules</h2>
+              <div className="row">
+                <div className="col-md-6">
+                  {dbSport.keySkills.map((k, i) => (
+                    <p key={i}><strong>{k.name}:</strong> {k.description}</p>
+                  ))}
+                </div>
+                <div className="col-md-6">
+                  <ul>{dbSport.rules.map((r, i) => <li key={i}>{r}</li>)}</ul>
+                </div>
+              </div>
+            </div>
+
+            {(dbSport.courses.length > 0 || dbSport.mentors.length > 0) && (
+              <div className="content-section">
+                <h2 className="section-title"><i className="bi bi-person-video3"></i>Courses and Mentors</h2>
+                <div className="row">
+                  <div className="col-md-7">
+                    {dbSport.courses.map((c) => (
+                      <p key={c._id}><Link to={`/course-details/${c._id}`}>{c.courseTitle}</Link>
+                        {c.teacherId ? <span className="text-muted"> by {c.teacherId.firstname} {c.teacherId.lastname}</span> : null}</p>
+                    ))}
+                  </div>
+                  <div className="col-md-5">
+                    {dbSport.mentors.map((m) => (
+                      <p key={m._id}><i className="bi bi-person-badge me-2"></i>{m.firstname} {m.lastname}<br /><small className="text-muted">{m.expertise}</small></p>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+
         <div className="enroll-section">
-          <button className="enroll-btn">
-            <i className="bi bi-arrow-right-circle"></i>
-            Start Your {sport} Journey
-          </button>
+          <Link to={`/courses?sport=${sportKey}`} className="text-decoration-none">
+            <button className="enroll-btn">
+              <i className="bi bi-arrow-right-circle me-2"></i>
+              Start Your {activeSportName} Journey
+            </button>
+          </Link>
         </div>
       </div>
     </div>

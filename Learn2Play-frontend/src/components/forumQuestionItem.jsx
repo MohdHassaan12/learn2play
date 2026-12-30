@@ -1,3 +1,4 @@
+import { API_URL } from "../config";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import InstructorImg from "../assets/images/instructor-image-course.png";
@@ -69,7 +70,7 @@ const ForumQuestionItem = ({ item }) => {
                   <img
                     src={
                       questionUser.profileImage
-                        ? `${import.meta.env.VITE_API_URL_REMOTE}/uploads/${questionUser.profileImage}`
+                        ? `${API_URL}/uploads/${questionUser.profileImage}`
                         : InstructorImg
                     }
                     alt="instructor image"

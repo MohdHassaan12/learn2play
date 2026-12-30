@@ -1,3 +1,4 @@
+import { API_URL } from "../../config";
 import { useState, useRef, useEffect } from "react";
 
 import profilePhoto from "../../assets/images/hibban-photo.jpg";
@@ -36,7 +37,7 @@ const AccountDetails = () => {
   const handleViewUserDetails = async () => {
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL_REMOTE}/view-student-details`,
+        `${API_URL}/view-student-details`,
         {
           headers: {
             Authorization: localStorage.getItem("token"),
@@ -47,7 +48,7 @@ const AccountDetails = () => {
       if (response.status === 200) {
         if (response.data.data.profileImage) {
           setSelectedImage(
-            `${import.meta.env.VITE_API_URL_REMOTE}/uploads/${response.data.data.profileImage}`
+            `${API_URL}/uploads/${response.data.data.profileImage}`
           );
         } 
         setUserDetails({
@@ -84,7 +85,7 @@ const AccountDetails = () => {
       }
 
       const response = await axios.post(
-        `${import.meta.env.VITE_API_URL_REMOTE}/update-student-details`,
+        `${API_URL}/update-student-details`,
         formData,
         {
           headers: {

@@ -6,7 +6,15 @@ const { validationResult } = require("express-validator");
 
 const register = async (req, res) => {
     try {
-        const { email, password, username } = req.body;
+        const { email, password, username, signupKey } = req.body;
+
+        // Admin sign-up is closed unless the server sets ADMIN_SIGNUP_KEY and the caller knows it.
+        if (!process.env.ADMIN_SIGNUP_KEY || signupKey !== process.env.ADMIN_SIGNUP_KEY) {
+            return res.status(httpStatusCode.FORBIDDEN).json({
+                success: false,
+                message: "Admin registration is disabled",
+            });
+        }
 
         if (!email || !password || !username) {
             return res.status(httpStatusCode.INTERNAL_SERVER_ERROR).json({

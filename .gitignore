@@ -2,3 +2,16 @@ node_modules/
 dist/
 .env
 .DS_Store
+
+# Private notes, never commit
+removed-credentials.txt
+*.secret.txt
+
+# Uploaded practice videos
+Learn2Play-backend/uploads/videos/*
+!Learn2Play-backend/uploads/videos/.gitkeep
+# AI service
+Learn2Play-ai/models/*.task
+__pycache__/
+.pytest_cache/
+.venv/

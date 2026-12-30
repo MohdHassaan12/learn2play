@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const stripPassword = require('../utils/stripPassword');
 
 
 const adminSchema = new mongoose.Schema({
@@ -20,6 +21,8 @@ const adminSchema = new mongoose.Schema({
     required: true,
   }
 }, { timestamps: true });
+
+adminSchema.plugin(stripPassword);
 
 const Admin = mongoose.model('Admin', adminSchema);
 

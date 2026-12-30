@@ -38,6 +38,6 @@ app.use("/", mainRoutes);
 
 
 const port = PORT || 5000;
-app.listen(port, () => {
-  console.log(`app is running on http://localhost:${port} `);
+app.listen(port, "0.0.0.0", () => {
+  console.log(`app is running on http://localhost:${port} and network interfaces`);
 });

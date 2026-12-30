@@ -7,16 +7,23 @@ const initialState = {
   },
 };
 
-const token = localStorage.getItem("token");
+const token = typeof window !== 'undefined' ? localStorage.getItem("token") : null;
 if (token) {
-  initialState.isAuthenticated = true;
-  let jwt = decode(token);
-  const user = jwt.payload.user;
-  if (user) {
-    let profileImage = user.profileImage;
-    if (profileImage) {
-      initialState.userProfile.profileImage = profileImage;
+  try {
+    let jwt = decode(token);
+    const user = jwt?.payload?.user;
+    if (user) {
+      initialState.isAuthenticated = true;
+      let profileImage = user.profileImage;
+      if (profileImage) {
+        initialState.userProfile.profileImage = profileImage;
+      }
+    } else {
+      localStorage.removeItem("token");
     }
+  } catch (err) {
+    console.error("Invalid token found, clearing:", err);
+    localStorage.removeItem("token");
   }
 }
 
